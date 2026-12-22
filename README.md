@@ -9,8 +9,7 @@ and automatic time-zone conversion.
 Whenkin supplies home-screen icons and a desktop favicon from `App/frontend/public`. The icons reuse
 `favicon.svg`. `App/backend/web-manifest.ts` serves installation metadata at `/site.webmanifest`;
 the initial HTML declares the manifest for its own page. Known page paths become the launch URL and
-app identity, preserving event destinations without saving query tokens. Both Node/EC2 and the
-current Sites adapter use this same metadata.
+app identity, preserving event destinations without saving query tokens.
 
 The **Add a Shortcut** footer button first invokes a browser-supplied `beforeinstallprompt` offer,
 captured at startup in `App/frontend/utils/browser-install.ts`. It is single-use and requires the
@@ -91,10 +90,7 @@ infra/                  Docker image and optional HTTPS proxy
 
 One repository, one package manifest, one lockfile. React and Vite provide the frontend, Express
 handles HTTP requests, and PostgreSQL stores events and responses. Docker Compose is the local and
-self-hosted deployment option. Next.js and Vinext are removed. The current Sites/Workers deployment
-identity, secrets configuration, Neon connection and a small Express adapter remain available during
-the transition in `infra/sites/`; the current-host artifact has a separate runtime verification
-command. Both deployment targets use Express.
+self-hosted deployment option. Next.js and Vinext are removed.
 
 ## Develop without putting the application in Docker
 
@@ -151,6 +147,3 @@ the hosted website. Release the configurable retention feature only after applyi
 the target database.
 
 Source: https://github.com/jimmy181211/whenkin
-
-Deploy the same frontend and API to your Cloudflare account using the
-[Cloudflare Workers instructions](docs/cloudflare.md).

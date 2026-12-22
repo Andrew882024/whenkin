@@ -1,9 +1,5 @@
 # Deployment and handoff
 
-For deployment to an organization's Cloudflare Workers account and a `workers.dev` address, see
-[Cloudflare deployment](cloudflare.md). The EC2 instructions below remain available as an
-alternative.
-
 This version targets the organization's existing EC2 server using Docker Compose. The domain can be
 `whenkin.ucsd-cssa.com`; moving to EC2 does not require changing that public name. Configure DNS
 only after a staging deployment and data verification.
@@ -126,8 +122,3 @@ The next maintainer needs organization-controlled access to:
 
 Grant individual access through the organization's normal process. No personal shared root key or
 personal hosting account is required by the application.
-
-The retained current-host build can be built with `pnpm build:sites`; see
-[setup](setup.md#current-hosting-during-the-transition). Removing this adapter, the Site identity,
-root `.dev.vars` support or the hosted database transport belongs after the EC2 cutover, not before
-it.

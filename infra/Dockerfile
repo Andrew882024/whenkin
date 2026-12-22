@@ -6,7 +6,7 @@ RUN pnpm install --frozen-lockfile
 COPY App ./App
 COPY tsconfig.json vite.config.ts ./
 COPY infra/build.js ./infra/build.js
-RUN pnpm run build:server && pnpm prune --prod
+RUN pnpm run build && pnpm prune --prod
 
 FROM node:24-bookworm-slim AS runtime
 WORKDIR /app

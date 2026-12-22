@@ -16,12 +16,6 @@
     "noUnusedParameters": true,
     "types": ["node", "vite/client"]
   },
-  "include": [
-    "App/**/*.ts",
-    "App/**/*.tsx",
-    "App/**/*.js",
-    "infra/sites/**/*.ts",
-    "vite.config.ts"
-  ],
+  "include": ["App/**/*.ts", "App/**/*.tsx", "App/**/*.js", "vite.config.ts"],
   "exclude": ["node_modules", "dist", "outputs"]
 }

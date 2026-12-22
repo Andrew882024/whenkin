@@ -29,9 +29,8 @@ pnpm dev
 Open http://localhost:5173. The development launcher starts Vite and the API watcher; Ctrl+C stops
 both. You can also run `pnpm dev:web` and `pnpm dev:api` in separate terminals.
 
-An existing PostgreSQL instance also works: set its connection URL in `.env`, then run migrations.
-Neither a Cloudflare account nor a Neon account is needed for local development. A hosted PostgreSQL
-URL may be used when explicitly intended.
+An existing PostgreSQL instance also works: set its connection URL in `.env`, then run migrations. A
+hosted PostgreSQL URL may be used when explicitly intended.
 
 ## Configuration
 
@@ -60,25 +59,3 @@ pnpm build
 `pnpm start` runs the compiled Express server and serves the frontend on port 3000.
 
 The GitHub workflow runs checks and builds, then starts the Docker stack against real PostgreSQL.
-
-## Current hosting during the transition
-
-The existing Site identity remains in `.openai/hosting.json`. Root `wrangler.json` and
-`infra/sites/` retain its runtime configuration and the existing Neon HTTP database connection. The
-root `.dev.vars` convention remains supported. No production secret or database URL was moved into
-source.
-
-To build and preview that deployment target locally, configure an ignored root `.dev.vars` file
-using `.dev.vars.example`, then run:
-
-```sh
-pnpm build:sites
-pnpm dev:sites
-```
-
-This uses the same Express endpoints and business logic as the Node server. Only its HTTP and
-database connection adapters differ. `pnpm build` verifies both build targets; `pnpm build:server`
-builds only the Node/Docker target.
-
-The current-host adapter and its dependencies should remain until the EC2 migration has been
-verified. A successful local Docker test does not switch DNS or migrate production data.
