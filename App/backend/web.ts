@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { createApp, type AppOptions } from './app.js';
 import { errorHandler } from './shared/errors.js';
-import type { Database } from './db/types.js';
+import type { PrismaClient } from './db/client.js';
 import { pageRoute } from '../shared/routes.js';
 import { documentWithManifest } from './web-manifest.js';
 
@@ -15,10 +15,10 @@ import { documentWithManifest } from './web-manifest.js';
  * @returns An Express app serving both API requests and the built frontend.
  */
 export function createWebApp(
-  database: Database,
+  prisma: PrismaClient,
   options: AppOptions & { staticRoot?: string } = {},
 ) {
-  const app = createApp(database, options);
+  const app = createApp(prisma, options);
   const root = options.staticRoot ?? fileURLToPath(new URL('../../client/', import.meta.url));
   // Load the built HTML once per app instance; requests share the same read promise.
   let document: Promise<string> | undefined;

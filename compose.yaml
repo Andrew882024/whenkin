@@ -6,11 +6,8 @@ x-app: &app-image
     context: .
     dockerfile: infra/Dockerfile
   environment: &database-env
-    PGHOST: db
-    PGPORT: 5432
-    PGUSER: whenkin
-    PGPASSWORD: ${DB_PASSWORD:-whenkin_local_only}
-    PGDATABASE: whenkin
+    # A DB_PASSWORD containing URL characters such as @ : / must be percent-encoded here.
+    DATABASE_URL: postgresql://whenkin:${DB_PASSWORD:-whenkin_local_only}@db:5432/whenkin
 
 services:
   db:
@@ -32,7 +29,7 @@ services:
 
   migrate:
     <<: *app-image
-    command: ["node", "App/backend/tools/migrate.js"]
+    command: ["node_modules/.bin/prisma", "migrate", "deploy"]
     depends_on:
       db:
         condition: service_healthy

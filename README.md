@@ -48,7 +48,7 @@ Install Docker Desktop and start its engine, then run from this directory:
 docker compose up --build
 ```
 
-Open **http://localhost:3000**. Compose starts PostgreSQL, applies the existing migrations, then
+Open **http://localhost:3000**. Compose starts PostgreSQL, applies the Prisma migrations, then
 starts Whenkin. The default database is a new local database; this command does not copy or modify
 the existing production database. The local password is for development only.
 
@@ -79,12 +79,14 @@ App/
   backend/
     api/                One file per API endpoint
     shared/             Validation, common-time calculation, errors and rate limit
-    db/                 PostgreSQL connection and unchanged migration history
-    tools/              Explicit build, development and maintenance commands
+    db/                 Prisma client setup; the generated client is ignored
+    tools/              Development launcher and container health check
+    cleanup.ts          Manual retention cleanup command
     app.ts              Express middleware and API registration
     web.ts              Static frontend and direct-link handling
     server.ts           Node.js startup and shutdown
   shared/               API types, pure time calculations and route recognition
+prisma/                 Database schema and migrations
 infra/                  Docker image and optional HTTPS proxy
 ```
 
@@ -123,18 +125,22 @@ pnpm start
   everyone is free.
 - Date-based ranges remain UTC instants. Typical-week polls retain their existing reference-week
   encoding and display conversion.
-- Link retention is configured in whole calendar months, initially 12. The shared expiry notice,
-  database deadlines and manual cleanup use the same policy. See
+- Link retention is configured in whole calendar months, initially 12. The shared expiry notice, API
+  expiry checks and manual cleanup use the same policy. See
   [retention maintenance](docs/retention.md).
 
 ## Maintenance commands
 
-- `pnpm db:migrate`: Apply pending schema migrations, with checksums and transactions. Writes
-  application data: Schema changes; existing migration contents are unchanged.
+- `pnpm db:migrate`: Apply pending Prisma migrations (`prisma migrate deploy`). Writes application
+  data: Schema changes.
 - `pnpm db:cleanup --dry-run`: Count events eligible for cleanup. Writes application data: No.
 - `pnpm db:cleanup`: Delete eligible old events and their child rows. Writes application data: Yes.
 - `pnpm db:cleanup --months 2 --dry-run`: Preview a proposed two-month cutoff. Writes application
   data: No.
+
+To change the schema, edit `prisma/schema.prisma`, then run
+`pnpm exec prisma migrate dev --name <change>` against a local database. Prisma writes the new
+migration to `prisma/migrations/` and regenerates the client.
 
 Generated reports stay in ignored `outputs/`. Credentials belong in server environment variables or
 an ignored `.env` file, and are not included in browser code or the Docker build context.
@@ -143,7 +149,6 @@ The existing hosted site remains at https://whenkin.j4ouyang.chatgpt.site until 
 production cutover. This source refactor does not itself migrate its database or switch its domain.
 
 The current GitHub workflow tests and builds pushes to `main`; it does **not** automatically deploy
-the hosted website. Release the configurable retention feature only after applying migration 009 to
-the target database.
+the hosted website.
 
 Source: https://github.com/jimmy181211/whenkin

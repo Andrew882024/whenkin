@@ -18,6 +18,6 @@ jobs:
       - run: pnpm run build
       - run: docker compose up --build -d
       - name: Check the packaged manual cleanup command without deleting data
-        run: docker compose exec -T app node App/backend/tools/cleanup.js --dry-run
+        run: docker compose exec -T app node dist/node/backend/cleanup.js --dry-run
       - if: always()
         run: docker compose down

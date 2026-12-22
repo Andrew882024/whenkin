@@ -1,7 +1,7 @@
 import { CONTENT_SECURITY_POLICY } from './shared/security.js';
 /** Registers Express middleware and the shared application API routes. */
 import express from 'express';
-import type { Database } from './db/types.js';
+import type { PrismaClient } from './db/client.js';
 import { Problem } from './shared/validation.js';
 import { WriteLimiter } from './shared/write-limit.js';
 import { errorHandler } from './shared/errors.js';
@@ -21,14 +21,14 @@ export type AppOptions = { publicOrigin?: string; trustProxy?: boolean; rateLimi
 
 /**
  * Build the API with shared validation, write limits, and error handling.
- * The caller supplies database access so Node, Workers, and tests use the same routes.
+ * The caller supplies the Prisma client and owns its lifetime.
  * @remarks The Express application determines whether a request is from Whenkin front-end using
  * the origin check. If a malicious request disguises itself by tempering the origin header,
  * the app might not be able to distinguish it from a legitimate request.
  * @param options - Public origin, proxy trust, and per-process write-limit settings.
  * @returns An Express application; listening and static-file serving happen separately.
  */
-export function createApp(database: Database, options: AppOptions = {}) {
+export function createApp(prisma: PrismaClient, options: AppOptions = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', options.trustProxy ?? false);
@@ -64,13 +64,13 @@ export function createApp(database: Database, options: AppOptions = {}) {
     /* Return installation metadata for the requested local page. */
     (req, res) => res.type('application/manifest+json').json(webManifest(req.query.page)),
   );
-  app.get('/api/health', health(database));
-  app.get('/api/retention', getRetention(database));
-  app.post('/api/events', createEvent(database));
-  app.get('/api/events/:id', getEvent(database));
-  app.post('/api/events/:id/responses', saveResponse(database));
-  app.put('/api/events/:id/responses/:responseId', saveResponse(database));
-  app.delete('/api/events/:id/responses/:responseId', deleteResponse(database));
+  app.get('/api/health', health(prisma));
+  app.get('/api/retention', getRetention(prisma));
+  app.post('/api/events', createEvent(prisma));
+  app.get('/api/events/:id', getEvent(prisma));
+  app.post('/api/events/:id/responses', saveResponse(prisma));
+  app.put('/api/events/:id/responses/:responseId', saveResponse(prisma));
+  app.delete('/api/events/:id/responses/:responseId', deleteResponse(prisma));
   app.all(
     /^\/api(?:\/|$)/,
     /* Return a JSON 404 for an unrecognized API action. */

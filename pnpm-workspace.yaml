@@ -1,7 +1,10 @@
-# One application and one lockfile. esbuild is used by Vite and tsx.
+# One application and one lockfile. esbuild is used by Vite and tsx; Prisma downloads its
+# migration engine during install.
 nodeLinker: hoisted
 allowBuilds:
+  '@prisma/engines': true
   esbuild: true
+  prisma: true
   sharp: true
   workerd: true
 minimumReleaseAge: 10080

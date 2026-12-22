@@ -31,18 +31,6 @@ ingress instead.
 
 ## Updating
 
-The half-hour event release requires migration `010_event_slot_minutes.sql` and its matching
-API/frontend code. Existing events receive `slot_minutes=15`; their windows, replies, availability,
-and expiry timestamps are unchanged. New events use `slot_minutes=30`. Coordinate creation during
-the schema/API switchover, since the older API still accepts quarter-hour creation times. Do not
-round existing ranges or edit old migrations.
-
-Use a brief creation pause, or a compatible rolling sequence: apply migration 010 and set the column
-default back to 15 in the same transaction, deploy the new API (which explicitly inserts 30), then
-restore the default to 30 after old API instances have been replaced. This keeps any old-version
-inserts marked as legacy events. If rolling back to the old API, first restore the default to 15;
-keep the new column and existing event values.
-
 From the dedicated checkout, first back up the database. Fetch and check out the reviewed release
 commit, then run:
 
@@ -52,7 +40,7 @@ docker compose run --rm migrate
 docker compose up -d app
 ```
 
-The migration runner checks unchanged SQL history and applies only pending migrations. Check
+`prisma migrate deploy` applies only migrations the database has not recorded yet. Check
 `docker compose ps`, the application health check, and logs. Verify creation and shared responses on
 a staging database before promoting a release.
 
@@ -62,12 +50,11 @@ unconfigured production server. Production credentials are not required for thos
 
 ## Database migration
 
-The directory refactor preserves all eight existing migrations. Copying source code does not copy
-production data. Moving the database is a separate operation:
+Copying source code does not copy production data. Moving the database is a separate operation:
 
 1. Take a PostgreSQL-compatible backup of the current database and verify its restore in an isolated
    database.
-2. Check PostgreSQL versions, roles, required functions and migration checksums.
+2. Check PostgreSQL versions, roles and `prisma migrate status` against the copy.
 3. Use a temporary write freeze or a documented synchronization method for the final transfer, so
    edits are not lost during cutover.
 4. Compare event, window, response and availability row counts, selected event contents and expiry
@@ -75,7 +62,7 @@ production data. Moving the database is a separate operation:
 5. Switch the public application only after these checks pass; retain the old deployment for
    rollback.
 
-The Node PostgreSQL driver also supports a hosted PostgreSQL connection URL. Keeping the existing
+Prisma's PostgreSQL adapter also supports a hosted PostgreSQL connection URL. Keeping the existing
 database initially can separate application deployment from database migration.
 
 ## Backups and restore

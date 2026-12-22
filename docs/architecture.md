@@ -10,12 +10,12 @@ and PostgreSQL. Production serves the frontend and API from one origin. Developm
   `components`.
 - `App/frontend/api`: browser requests. The browser never imports a database connection or backend
   implementation.
-- `App/backend/api`: each file owns one endpoint's processing and SQL. There is no extra
+- `App/backend/api`: each file owns one endpoint's processing and queries. There is no extra
   controller/service/repository hierarchy.
 - `App/backend/shared`: genuinely reused backend validation, event loading, common-time calculation
   and error handling.
-- `App/backend/db`: PostgreSQL connection pool and checked migration history. Applied SQL files are
-  preserved.
+- `App/backend/db`: Prisma client setup. The schema and migrations live in `prisma/`; the generated
+  client in `App/backend/db/generated` is ignored and recreated by `pnpm install`.
 - `App/shared`: request/response types, pure time/date rules and route recognition. It imports
   neither frontend translations nor backend connections.
 - `infra`: container and deployment configuration. These are independent from business rules.
@@ -57,27 +57,30 @@ retain their separate error state.
 | PUT    | `/api/events/:id/responses/:responseId` | `App/backend/api/update-response.ts` |
 | DELETE | `/api/events/:id/responses/:responseId` | `App/backend/api/delete-response.ts` |
 
-Each handler receives the database explicitly. Endpoint URLs and response shapes are retained. JSON
-request bodies are limited to 128 KiB. Public errors do not expose database connection details.
+Each handler receives the Prisma client explicitly. Endpoint URLs and response shapes are retained.
+JSON request bodies are limited to 128 KiB. Public errors do not expose database connection details.
 Write-origin checks and the bounded write limiter remain in `app.ts`.
 
 ## Data consistency
 
-Response create/update/delete operations keep their original single-statement SQL, event locking,
-schedule revision and response revision checks. Deleting a response cascades only to its
-availability. The backend computes everyone-free intersections; the frontend displays and highlights
-them.
+Response create/update/delete operations each run in one Prisma transaction. The transaction first
+locks the event row, then rechecks the schedule revision, the event's expiry and the response
+revision, so concurrent writes to one event run one at a time and stale writes fail with 409.
+Deleting a response cascades only to its availability. The backend computes everyone-free
+intersections; the frontend displays and highlights them.
 
-The Node PostgreSQL adapter uses one bounded connection pool. Migrations use a checked-out
-connection for their advisory lock and each migration transaction, so schema changes and their
-checksum commit together. Re-running migrations skips unchanged files and rejects altered history.
+Event expiry is not stored: it is computed from `created_at` and the retention policy, as described
+in [retention](retention.md). Length and range rules are CHECK constraints in the migration SQL,
+because the Prisma schema cannot express them.
+
+Prisma's PostgreSQL adapter uses one bounded connection pool.
 
 ## Deployment
 
-The image includes frontend assets, compiled backend, database connection and maintenance tools.
-PostgreSQL runs separately with a named data volume. Compose waits for PostgreSQL readiness and
-successful migrations before starting the application. The application health check verifies
-database access.
+The image includes frontend assets, the compiled backend and cleanup command, and the Prisma schema
+and migrations. PostgreSQL runs separately with a named data volume. Compose waits for PostgreSQL
+readiness and successful migrations before starting the application. The application health check
+verifies database access.
 
 The optional production Compose override supplies Caddy for HTTPS. Existing servers that already run
 Nginx, Caddy or another ingress should reuse that proxy instead of creating a competing listener on
@@ -92,6 +95,7 @@ trusted ingress.
 Build output is separated: `dist/client` contains the frontend and `dist/node` contains the Node
 backend.
 
-Migration SQL contents are unchanged. `.gitattributes` standardizes SQL line endings, and the
-migration runner recognizes identical LF/CRLF historical checksums so Windows/Linux checkouts can
-share the same migration history. Actual SQL edits still fail the checksum check.
+Prisma Migrate records applied migrations in the `_prisma_migrations` table, and
+`prisma migrate deploy` applies only migration folders not recorded there. It does not detect edits
+to a migration that was already applied, so change the schema with a new migration rather than by
+editing an old one.

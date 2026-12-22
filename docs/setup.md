@@ -29,14 +29,15 @@ pnpm dev
 Open http://localhost:5173. The development launcher starts Vite and the API watcher; Ctrl+C stops
 both. You can also run `pnpm dev:web` and `pnpm dev:api` in separate terminals.
 
+`pnpm install` also runs `prisma generate`. pnpm skips that step when nothing needs installing, so
+after pulling a schema change run `pnpm exec prisma generate` yourself.
+
 An existing PostgreSQL instance also works: set its connection URL in `.env`, then run migrations. A
 hosted PostgreSQL URL may be used when explicitly intended.
 
 ## Configuration
 
-- `DATABASE_URL`: Node and maintenance-tool PostgreSQL connection URL.
-- `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`, `PGDATABASE`: Alternative PostgreSQL settings, used
-  inside Compose.
+- `DATABASE_URL`: PostgreSQL connection URL for the server, the Prisma CLI and the cleanup command.
 - `API_PORT`: Local API port, defaults to 3000.
 - `PORT`, `HOST`: Node listener, defaults to 3000 and 127.0.0.1; container binds 0.0.0.0.
 - `PUBLIC_ORIGIN`: Public website origin for write-origin validation; leave empty in local Vite
@@ -45,9 +46,10 @@ hosted PostgreSQL URL may be used when explicitly intended.
 - `DB_PASSWORD`, `DB_PORT`, `APP_PORT`: Compose database password and host ports.
 - `DOMAIN`: Domain used by the optional production HTTPS proxy.
 
-Compose uses its explicit PostgreSQL settings rather than forwarding the host's `DATABASE_URL`. If
-changing `DB_PASSWORD` after a database volume already exists, update the PostgreSQL role password
-as well; changing an environment variable does not change an existing database password.
+Compose builds its own `DATABASE_URL` from `DB_PASSWORD` rather than forwarding the host's. A
+password containing URL characters such as `@`, `:` or `/` must be percent-encoded. If changing
+`DB_PASSWORD` after a database volume already exists, update the PostgreSQL role password as well;
+changing an environment variable does not change an existing database password.
 
 ## Checks
 

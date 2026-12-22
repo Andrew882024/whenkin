@@ -1,0 +1,77 @@
+// Table and column names match the API's JSON fields, so no name mapping is needed.
+// CHECK constraints cannot be written here; they live in the migration SQL.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../App/backend/db/generated"
+  runtime             = "nodejs"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum schedule_mode {
+  dates
+  weekdays
+}
+
+model events {
+  id                String          @id @db.Uuid
+  title             String
+  description       String          @default("")
+  organizer_name    String
+  timezone          String
+  schedule_mode     schedule_mode   @default(dates)
+  /// 15 belongs to older events; new events use 30-minute slots.
+  slot_minutes      Int             @default(30)
+  /// Version of the offered times; clients send it back so stale edits are rejected.
+  schedule_revision Int             @default(1)
+  /// Incremented by every reply write so the row stays locked until that write commits.
+  write_revision    Int             @default(1)
+  created_at        DateTime        @default(now()) @db.Timestamptz(6)
+  event_windows     event_windows[]
+  responses         responses[]
+}
+
+model event_windows {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  event_id  String   @db.Uuid
+  starts_at DateTime @db.Timestamptz(6)
+  ends_at   DateTime @db.Timestamptz(6)
+  event     events   @relation(fields: [event_id], references: [id], onDelete: Cascade)
+
+  @@index([event_id])
+}
+
+model responses {
+  id           String         @id @db.Uuid
+  event_id     String         @db.Uuid
+  name         String
+  timezone     String
+  /// Version of this reply; edits and deletions must name the version they started from.
+  revision     Int            @default(1)
+  updated_at   DateTime       @default(now()) @db.Timestamptz(6)
+  event        events         @relation(fields: [event_id], references: [id], onDelete: Cascade)
+  availability availability[]
+
+  @@index([event_id])
+}
+
+model availability {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  response_id String    @db.Uuid
+  starts_at   DateTime  @db.Timestamptz(6)
+  ends_at     DateTime  @db.Timestamptz(6)
+  response    responses @relation(fields: [response_id], references: [id], onDelete: Cascade)
+
+  @@index([response_id])
+}
+
+/// One row: how many calendar months events are kept after creation.
+model event_retention_config {
+  singleton Boolean @id @default(true)
+  months    Int
+}

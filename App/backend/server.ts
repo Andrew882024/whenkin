@@ -1,8 +1,8 @@
-import { PostgresDatabase } from './db/connection.js';
+import { createPrisma } from './db/client.js';
 import { createWebApp } from './web.js';
 
-const database = new PostgresDatabase();
-const app = createWebApp(database, {
+const prisma = createPrisma();
+const app = createWebApp(prisma, {
   publicOrigin: process.env.PUBLIC_ORIGIN,
   trustProxy: process.env.TRUST_PROXY === 'true',
 });
@@ -26,7 +26,7 @@ function shutdown() {
   server.close(
     /* Close the pool after outstanding HTTP connections finish. */
     () => {
-      void database.close().then(
+      void prisma.$disconnect().then(
         /* Exit successfully after the pool has closed. */
         () => process.exit(0),
       );

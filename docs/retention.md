@@ -5,32 +5,15 @@ value is **12**, equivalent to one calendar year in UTC. Month-end dates clamp t
 day: January 31 plus one month becomes February 28, and February 29 plus 12 months becomes February
 28 of the following year. Responding and editing do not extend a deadline.
 
-`009_configurable_retention.sql` creates the single policy row, a validated setter, the common
-deadline calculation and the updated cleanup function. Applying this migration preserves all
-existing event deadlines and performs no cleanup. Historical migration files are unchanged.
+## Configuration
 
-## Class and configuration
+The policy is the single row of `event_retention_config`, inserted with 12 months by the initial
+migration. Expiry dates are not stored: `App/backend/shared/retention.ts` computes each event's
+deadline from its `created_at` and the current month count, so changing the policy moves every
+event's deadline at once.
 
-`App/backend/tools/cleanup.js` exports `EventCleanup`. Its constructor accepts a database query
-callback and `time = 12`. The constructor validates the duration and performs no database writes.
-`getTime()` returns months. `setTime(months)` validates and persists the policy, and updates
-existing deadlines from each event's original creation time in the same database transaction. It
-does not delete records.
-
-```js
-import { EventCleanup } from './App/backend/tools/cleanup.js';
-const query = (sql, params) => database.query(sql, params);
-
-const cleanup = await EventCleanup.load(query); // Load the persisted policy.
-cleanup.getTime();                            // Initially 12; units are months.
-await cleanup.setTime(2);                     // Administrator operation: update all link deadlines.
-await cleanup.dryRun();                       // Count eligible event rows; delete nothing.
-await cleanup.run();                          // Explicitly delete eligible rows and their children.
-```
-
-The setter accepts integers from 1 to 1200. Values are SQL parameters, not interpolated SQL. The
-database also validates them, and its setter is not executable by PUBLIC. No visitor API can change
-the policy or run cleanup.
+Month counts must be whole numbers from 1 to 1200; a CHECK constraint enforces the same range. Only
+the cleanup command below changes the policy. No visitor API can change it or run cleanup.
 
 The supported public metadata endpoint is `GET /api/retention`, returning
 `{ "value": 12, "unit": "month" }`. `EventLimits` is the shared presentation component for the
@@ -55,19 +38,20 @@ data:
 pnpm db:cleanup --months 2 --dry-run
 ```
 
-`pnpm db:cleanup --months 2` explicitly applies the proposed duration and then deletes eligible
-records. A custom constructor duration passed to `run()` has the same behavior. Shortening retention
-can expire existing links sooner; review the dry run first.
+`pnpm db:cleanup --months 2` saves the proposed duration and deletes eligible records in one
+transaction. Shortening retention can expire existing links sooner; review the dry run first.
 
-Cleanup still runs only when an administrator invokes it. There is no timer or new schedule. Each
-batch is bounded; locked old records produce a retry message. Eligibility follows creation age under
-the active policy, even if an individual stored expiry was changed incorrectly. Foreign keys remove
-an old event's windows, responses and availability with it. API expiry checks operate before
-physical cleanup.
+Cleanup still runs only when an administrator invokes it. There is no timer or schedule. Foreign
+keys remove an old event's windows, responses and availability with it. API expiry checks operate
+before physical cleanup. Because of the month-end rule, an event created on the 29th to 31st can
+expire up to three days before cleanup counts it as eligible; cleanup never deletes an event before
+its deadline.
+
+Inside Docker, run the compiled command:
+`docker compose exec app node dist/node/backend/cleanup.js --dry-run`.
 
 ## Release
 
-Before releasing the new application, apply migration 009 to its database using `pnpm db:migrate`.
 GitHub's current `Check Whenkin` workflow runs checks, builds and Docker checks; it does not deploy
 the hosted website. A push to `main` alone does not publish these changes or migrate the production
 database.
