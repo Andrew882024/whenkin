@@ -1,12 +1,9 @@
 import { useLanguage } from '../i18n/LanguageProvider';
-import { useCallback, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import SiteHeader from './SiteHeader';
 import { HeaderActionsProvider } from './HeaderActions';
-import ShortcutDialog from './ShortcutDialog';
 import { BRAND } from '../brand';
 import { LEGAL } from '../content/legal';
-import { shortcutCopy } from '../utils/shortcut-instructions';
-import { browserInstall } from '../utils/browser-install';
 import EventLimits from './EventLimits';
 import RetentionPolicyProvider from './RetentionPolicyProvider';
 import './site-layout.css';
@@ -40,10 +37,8 @@ export default function SiteLayout({
 }
 
 /**
- * Site-footer component with expiry/policy information and shortcut
- * installation controls.
- * @returns Footer links and installation controls, plus manual instructions
- * when needed.
+ * Site-footer component with expiry or tagline text, policy links and copyright.
+ * @returns The footer row.
  */
 function Footer({
   showEventExpiry,
@@ -52,61 +47,25 @@ function Footer({
   showEventExpiry: boolean;
   showTagline: boolean;
 }) {
-  const { t, language } = useLanguage();
-  const copy = shortcutCopy[language];
-  const [shortcutOpen, setShortcutOpen] = useState(false);
-  const [installing, setInstalling] = useState(false);
-
-  /** Close the manual shortcut instructions. */
-  const closeShortcut = useCallback(() => setShortcutOpen(false), []);
-
-  /**
-   * Request native installation and show instructions when no prompt is
-   * available.
-   */
-  async function addShortcut() {
-    setInstalling(true);
-    const result = await browserInstall.prompt();
-    setInstalling(false);
-    if (result === 'unavailable') {
-      setShortcutOpen(true);
-    }
-  }
+  const { t } = useLanguage();
 
   return (
-    <>
-      <footer className="site-footer">
-        {showEventExpiry ? (
-          <EventLimits className="footer-expiry" />
-        ) : showTagline ? (
-          <span className="footer-tagline">{t(BRAND.tagline)}</span>
-        ) : null}
-        <nav aria-label={copy.footer}>
-          <button
-            type="button"
-            className="shortcut-entry"
-            aria-haspopup="dialog"
-            aria-expanded={shortcutOpen}
-            aria-busy={installing}
-            disabled={installing}
-            onClick={
-              /* Start shortcut installation from the footer button. */
-              () => void addShortcut()
-            }
-          >
-            {copy.title}
-          </button>
-          <span className="footer-policy-links">
-            <a href="/terms">{t('Terms of Use')}</a>
-            <a href="/privacy">{t('Privacy Policy')}</a>
-          </span>
-        </nav>
-        <span className="footer-copyright">
-          © {new Date().getFullYear()} {LEGAL.operator}
-          <span className="footer-dot" aria-hidden="true" />
+    <footer className="site-footer">
+      {showEventExpiry ? (
+        <EventLimits className="footer-expiry" />
+      ) : showTagline ? (
+        <span className="footer-tagline">{t(BRAND.tagline)}</span>
+      ) : null}
+      <nav aria-label={t('Footer links')}>
+        <span className="footer-policy-links">
+          <a href="/terms">{t('Terms of Use')}</a>
+          <a href="/privacy">{t('Privacy Policy')}</a>
         </span>
-      </footer>
-      {shortcutOpen && <ShortcutDialog onClose={closeShortcut} />}
-    </>
+      </nav>
+      <span className="footer-copyright">
+        © {new Date().getFullYear()} {LEGAL.operator}
+        <span className="footer-dot" aria-hidden="true" />
+      </span>
+    </footer>
   );
 }

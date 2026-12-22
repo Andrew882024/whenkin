@@ -10,7 +10,6 @@ import createEvent from './api/create-event.js';
 import getEvent from './api/get-event.js';
 import saveResponse from './api/save-response.js';
 import deleteResponse from './api/delete-response.js';
-import { webManifest } from './web-manifest.js';
 import getRetention from './api/get-retention.js';
 
 /**
@@ -59,11 +58,6 @@ export function createApp(prisma: PrismaClient, options: AppOptions = {}) {
   );
   // Keep the previous 128 KiB JSON-body limit, including clients without a content type.
   app.use(express.json({ limit: 131072 }));
-  app.get(
-    '/site.webmanifest',
-    /* Return installation metadata for the requested local page. */
-    (req, res) => res.type('application/manifest+json').json(webManifest(req.query.page)),
-  );
   app.get('/api/health', health(prisma));
   app.get('/api/retention', getRetention(prisma));
   app.post('/api/events', createEvent(prisma));

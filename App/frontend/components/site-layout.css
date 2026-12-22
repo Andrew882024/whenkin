@@ -40,8 +40,7 @@
   flex-wrap: wrap;
   gap: 20px;
 }
-.site-footer nav a,
-.site-footer .shortcut-entry {
+.site-footer nav a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;

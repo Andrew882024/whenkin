@@ -14,13 +14,3 @@ dialog.modal-surface {
   max-width: 450px;
   max-height: 90vh;
 }
-.modal-surface.shortcut-dialog {
-  max-width: 460px;
-}
-@media (max-width: 699px) {
-  dialog.modal-surface.shortcut-dialog {
-    width: calc(100% - 36px);
-    max-width: 460px;
-    max-height: calc(100dvh - 36px);
-  }
-}

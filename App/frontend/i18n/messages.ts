@@ -244,6 +244,7 @@ export const messages: Record<string, string> = {
     '活动安排已更改。请重新加载后再保存。',
   'Terms of Use': '使用条款',
   'Privacy Policy': '隐私政策',
+  'Footer links': '页脚链接',
   'Legal Information': '法律信息',
   'Back to Whenkin': '返回 Whenkin',
   'Effective Date': '生效日期',

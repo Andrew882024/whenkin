@@ -6,7 +6,6 @@ import { createApp, type AppOptions } from './app.js';
 import { errorHandler } from './shared/errors.js';
 import type { PrismaClient } from './db/client.js';
 import { pageRoute } from '../shared/routes.js';
-import { documentWithManifest } from './web-manifest.js';
 
 /**
  * Add built frontend files and page routes to the API for the Node deployment.
@@ -46,7 +45,7 @@ export function createWebApp(
       return res
         .status(pageRoute(req.path).kind === 'not-found' ? 404 : 200)
         .type('html')
-        .send(documentWithManifest(await document, req.path));
+        .send(await document);
     },
   );
   app.use(errorHandler);
