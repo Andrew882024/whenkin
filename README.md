@@ -1,154 +1,79 @@
 # Whenkin
 
-Whenkin helps a group find a time to meet: create an event, share its link, and mark availability.
-It supports desktop and mobile, English and Simplified Chinese, specific dates and typical weekdays,
-and automatic time-zone conversion.
+Whenkin helps a group find a time to meet. Someone creates an event with specific dates or typical
+weekdays, shares the link, and everyone marks when they are free. The page highlights the times when
+everyone is available. Time zones are converted automatically. The interface is in English and
+Simplified Chinese.
 
-## Website shortcuts
-
-Whenkin supplies home-screen icons and a desktop favicon from `App/frontend/public`. The icons reuse
-`favicon.svg`. `App/backend/web-manifest.ts` serves installation metadata at `/site.webmanifest`;
-the initial HTML declares the manifest for its own page. Known page paths become the launch URL and
-app identity, preserving event destinations without saving query tokens.
-
-The **Add a Shortcut** footer button first invokes a browser-supplied `beforeinstallprompt` offer,
-captured at startup in `App/frontend/utils/browser-install.ts`. It is single-use and requires the
-user's click and confirmation. If no offer is available or prompting fails, localized instructions
-open instead. Dismissing the native prompt does not open another popup. Browser eligibility,
-engagement, installation state and policy decide when an offer is available; browser name alone is
-not a capability check. The sixth Quick Guide step points to this entry.
-
-- iPhone/iPad: Share → Add to Home Screen. Keep Open as Web App enabled if shown.
-- Android Chrome: menu → Add to Home screen / Install app → Install. Menu wording varies by version.
-- Desktop Edge: menu → More tools → Apps → Install this site as an app (some versions expose Apps
-  directly).
-- Desktop Chrome: menu → Cast, save, and share → Install page as app.
-- Safari on supported macOS: File → Add to Dock.
-
-Open the homepage to add a general Whenkin launcher, or an event to save that event's link. The
-standalone website uses the supplied Whenkin icons, subject to browser/OS presentation; some Android
-shortcuts retain a browser badge. Ordinary Windows URL shortcuts may continue to show the default
-browser icon and are not rewritten by website updates. Event shortcuts follow their links'
-configured expiry (initially 12 months). This adds no service worker, offline cache, app-store
-package, or automatic installation.
-
-Browser instructions:
-[Apple](https://support.apple.com/guide/iphone/bookmark-a-website-iph42ab2f3a7/ios),
-[Chrome](https://support.google.com/chrome/answer/9658361),
-[Edge](https://support.microsoft.com/en-gb/edge/install-manage-or-uninstall-apps-in-microsoft-edge),
-[Safari on Mac](https://support.apple.com/en-us/104996).
-[Prompt criteria](https://web.dev/articles/install-criteria) and
-[platform installation differences](https://web.dev/learn/pwa/installation).
+Anyone with an event link can view, edit and delete its responses. Links expire 12 months after
+creation by default.
 
 ## Run with Docker
-
-Install Docker Desktop and start its engine, then run from this directory:
 
 ```sh
 docker compose up --build
 ```
 
-Open **http://localhost:3000**. Compose starts PostgreSQL, applies the Prisma migrations, then
-starts Whenkin. The default database is a new local database; this command does not copy or modify
-the existing production database. The local password is for development only.
+Open <http://localhost:3000>. Compose starts PostgreSQL, applies the migrations, then starts the
+app. `docker compose down` stops it and keeps the database volume; `docker compose down -v` also
+deletes the database.
+
+## Develop locally
+
+Needs Node.js 22.13+ and pnpm 11.25.0. Copy `.env.example` to `.env`, then:
 
 ```sh
-docker compose down
+pnpm install --frozen-lockfile   # also runs prisma generate
+docker compose up -d db          # only the database
+pnpm db:migrate
+pnpm dev                         # Vite on :5173, API on :3000
 ```
 
-The named database volume survives ordinary shutdowns. See [setup](docs/setup.md) for live-reload
-development and [deployment](docs/deployment.md) for EC2, backups and handoff.
+pnpm skips `prisma generate` when nothing needs installing, so after pulling a schema change run
+`pnpm exec prisma generate`.
+
+## Commands
+
+| Command                             | What it does                                          |
+| ----------------------------------- | ----------------------------------------------------- |
+| `pnpm dev`                          | Frontend and API with live reload                     |
+| `pnpm check`                        | TypeScript check                                      |
+| `pnpm lint`                         | ESLint                                                |
+| `pnpm format` / `pnpm format:check` | Format source / check formatting                      |
+| `pnpm check:lines`                  | Enforce the 100-character line limit                  |
+| `pnpm build` / `pnpm start`         | Build, then run the built server on :3000             |
+| `pnpm db:migrate`                   | Apply pending Prisma migrations                       |
+| `pnpm db:cleanup --dry-run`         | Count events past their retention period              |
+| `pnpm db:cleanup`                   | Delete those events and their responses               |
+| `pnpm db:cleanup --months 6`        | Save a new retention period, then delete expired ones |
+
+To change the database schema, edit `prisma/schema.prisma` and run
+`pnpm exec prisma migrate dev --name <change>`. Never edit a migration that was already applied.
+
+## Configuration
+
+- `DATABASE_URL`: PostgreSQL URL for the server, the Prisma CLI and cleanup.
+- `PORT` (or `API_PORT`) and `HOST`: server listener, default `127.0.0.1:3000`.
+- `PUBLIC_ORIGIN`: public site origin, used to check where writes come from. Leave unset in
+  development.
+- `TRUST_PROXY`: set `true` only behind a proxy that overwrites forwarded headers.
+- `DB_PASSWORD`, `DB_PORT`, `APP_PORT`: Compose database password and host ports.
+- `DOMAIN`: domain for the optional Caddy HTTPS proxy.
+
+Compose builds its own `DATABASE_URL` from `DB_PASSWORD`, so a password containing `@`, `:` or `/`
+must be percent-encoded.
 
 ## Code map
 
-See [code readability](docs/code-style.md) for formatting commands, naming and responsibility
-boundaries. Use `pnpm format` before submitting changes.
-
 ```text
 App/
-  frontend/
-    pages/              URL-level screens
-    components/         Calendar, availability grids, responders and dialogs
-    api/                Browser HTTP client and event loading
-    utils/              Browser display and interaction helpers
-    i18n/               Interface translations and locale selection (English and Chinese)
-    content/            Existing legal documents
-    public/             Static assets
-    App.tsx             Page selection and shared layout
-    main.tsx            React entry point
-  backend/
-    api/                One file per API endpoint
-    shared/             Validation, common-time calculation, errors and rate limit
-    db/                 Prisma client setup; the generated client is ignored
-    tools/              Development launcher and container health check
-    cleanup.ts          Manual retention cleanup command
-    app.ts              Express middleware and API registration
-    web.ts              Static frontend and direct-link handling
-    server.ts           Node.js startup and shutdown
-  shared/               API types, pure time calculations and route recognition
-prisma/                 Database schema and migrations
-infra/                  Docker image and optional HTTPS proxy
+  frontend/   React pages, components, browser API calls, hooks and translations
+  backend/    Express server: api/ has one file per endpoint, db/ the Prisma client,
+              cleanup.ts the retention cleanup command
+  shared/     Types and time/date rules used by both sides
+prisma/       Database schema and migrations
+infra/        Dockerfile, Caddyfile and build/format scripts
 ```
 
-One repository, one package manifest, one lockfile. React and Vite provide the frontend, Express
-handles HTTP requests, and PostgreSQL stores events and responses. Docker Compose is the local and
-self-hosted deployment option. Next.js and Vinext are removed.
-
-## Develop without putting the application in Docker
-
-Use Node.js 22.13+ and pnpm 11.25.0. Copy `.env.example` to `.env`, then:
-
-```sh
-pnpm install --frozen-lockfile
-docker compose up -d db
-pnpm db:migrate
-pnpm dev
-```
-
-Open **http://localhost:5173**. Vite reloads the frontend; the Node watcher reloads the API. You may
-also use an existing local PostgreSQL instance by setting `DATABASE_URL` in `.env`.
-
-```sh
-pnpm check
-pnpm build
-pnpm start
-```
-
-## Existing behavior
-
-- Changes to availability save automatically. Navigation is not intercepted by an unsaved-changes
-  dialog.
-- Everyone with the event link can view, edit and delete shared responses. Deletion requires the
-  existing small confirmation popup.
-- Revision checks prevent stale saves and deletions from overwriting newer changes.
-- Group Availability supports inspecting individual blocks and highlighting all periods when
-  everyone is free.
-- Date-based ranges remain UTC instants. Typical-week polls retain their existing reference-week
-  encoding and display conversion.
-- Link retention is configured in whole calendar months, initially 12. The shared expiry notice, API
-  expiry checks and manual cleanup use the same policy. See
-  [retention maintenance](docs/retention.md).
-
-## Maintenance commands
-
-- `pnpm db:migrate`: Apply pending Prisma migrations (`prisma migrate deploy`). Writes application
-  data: Schema changes.
-- `pnpm db:cleanup --dry-run`: Count events eligible for cleanup. Writes application data: No.
-- `pnpm db:cleanup`: Delete eligible old events and their child rows. Writes application data: Yes.
-- `pnpm db:cleanup --months 2 --dry-run`: Preview a proposed two-month cutoff. Writes application
-  data: No.
-
-To change the schema, edit `prisma/schema.prisma`, then run
-`pnpm exec prisma migrate dev --name <change>` against a local database. Prisma writes the new
-migration to `prisma/migrations/` and regenerates the client.
-
-Generated reports stay in ignored `outputs/`. Credentials belong in server environment variables or
-an ignored `.env` file, and are not included in browser code or the Docker build context.
-
-The existing hosted site remains at https://whenkin.j4ouyang.chatgpt.site until a separate
-production cutover. This source refactor does not itself migrate its database or switch its domain.
-
-The current GitHub workflow tests and builds pushes to `main`; it does **not** automatically deploy
-the hosted website.
-
-Source: https://github.com/jimmy181211/whenkin
+See [architecture](docs/architecture.md) for how the pieces fit together and
+[deployment](docs/deployment.md) for running it on a server.

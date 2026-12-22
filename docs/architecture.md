@@ -1,101 +1,59 @@
 # Architecture
 
-Whenkin is a single application with a React/Vite browser frontend, an Express/Node.js HTTP backend
-and PostgreSQL. Production serves the frontend and API from one origin. Development uses Vite's
-`/api` proxy.
+One Node.js process serves both the React frontend and the Express API from the same origin. In
+development, Vite serves the frontend and proxies `/api` to the API. Data lives in PostgreSQL and is
+accessed only through Prisma.
 
-## Boundaries
+## Folders
 
-- `App/frontend/pages`: complete pages selected by URL. Components used inside pages belong in
-  `components`.
-- `App/frontend/api`: browser requests. The browser never imports a database connection or backend
-  implementation.
-- `App/backend/api`: each file owns one endpoint's processing and queries. There is no extra
-  controller/service/repository hierarchy.
-- `App/backend/shared`: genuinely reused backend validation, event loading, common-time calculation
-  and error handling.
-- `App/backend/db`: Prisma client setup. The schema and migrations live in `prisma/`; the generated
-  client in `App/backend/db/generated` is ignored and recreated by `pnpm install`.
-- `App/shared`: request/response types, pure time/date rules and route recognition. It imports
-  neither frontend translations nor backend connections.
-- `infra`: container and deployment configuration. These are independent from business rules.
+- `App/frontend`: `pages/` are URL-level screens, `components/` their parts, `api/` the browser's
+  HTTP calls, `utils/` hooks and display helpers, `i18n/` translations.
+- `App/backend/api`: one file per endpoint, including its queries.
+- `App/backend/shared`: backend code used by several endpoints: validation, event loading,
+  everyone-free calculation, retention, errors and the write limiter.
+- `App/backend/db`: creates the Prisma client. The generated client in `db/generated` is ignored by
+  git and recreated by `pnpm install`.
+- `App/shared`: types and pure time/date rules used by both frontend and backend.
+- `prisma/`: the schema and migrations.
 
-## Popup components
+## API
 
-The event page composes display controls. `useEventResponse` keeps drafts, explicit saving, revision
-checks, responder switching and deletion coordinated; `useEventSync` handles loading, refresh and
-expiry. Edits stay local until Save Availability is clicked; switching responders does not save them
-implicitly. `AvailabilityGrid` manages layout/gestures and delegates single-block rendering to
-`AvailabilityCell`. These hooks remain in the existing frontend `utils` directory. See
-[code readability](code-style.md) for the full directory conventions.
+| Method | URL                                     | Handler              |
+| ------ | --------------------------------------- | -------------------- |
+| GET    | `/api/health`                           | `health.ts`          |
+| GET    | `/api/retention`                        | `get-retention.ts`   |
+| POST   | `/api/events`                           | `create-event.ts`    |
+| GET    | `/api/events/:id`                       | `get-event.ts`       |
+| POST   | `/api/events/:id/responses`             | `save-response.ts`   |
+| PUT    | `/api/events/:id/responses/:responseId` | `save-response.ts`   |
+| DELETE | `/api/events/:id/responses/:responseId` | `delete-response.ts` |
 
-Use `App/frontend/components/PopupSurface.tsx` for new popup surfaces. Its stylesheet owns the
-shared white background, teal border, rounded corners and shadow; individual components only define
-layout and interaction. `Toast` and `useNotice` provide the anchored, automatically dismissed field
-reminders used for both event names and responder names. `AnchoredPanel` adds positioning for
-availability inspection and the small deletion confirmation. Sharing, time-zone menus and Quick
-Guide cards reuse the same surface while retaining their existing behavior.
+`app.ts` registers the routes and, for every request other than GET and HEAD, checks the `Origin`
+header and applies a limit of 30 writes per minute per client. That limit is kept in memory, so it
+only works with a single app process. JSON bodies are limited to 128 KiB.
 
-Required-field reminders use `useNotice().notifyRequired(message, field)`: it animates the page or
-containing scroll panel over 650ms, focuses with `preventScroll`, then shows the reminder. Short
-desktop moves use the same duration as longer mobile moves. It yields to manual interaction, cancels
-pending feedback when dismissed or unmounted and respects reduced-motion settings. New required
-fields should use this shared flow. `EditableSelect` provides the month/year comboboxes; only an
-allowed option can be committed. `pages/EventUnavailablePage.tsx` handles expired and missing event
-states inside the existing event route, with policy and recovery links. Network/server failures
-retain their separate error state.
+## Saving responses
 
-## HTTP endpoints
+Each response has a `revision`, and each event a `schedule_revision`. Saving or deleting a response
+runs in one transaction that first locks the event row, then checks that the event has not expired,
+its schedule is unchanged and the response is still at the revision the browser loaded. A stale
+schedule or response gets a 409: the browser shows the error and must load the latest version before
+saving again. An expired event gets a 410. Locking the event row means writes to one event happen
+one at a time.
 
-| Method | URL                                     | Handler                              |
-| ------ | --------------------------------------- | ------------------------------------ |
-| GET    | `/api/health`                           | `App/backend/api/health.ts`          |
-| GET    | `/api/retention`                        | `App/backend/api/get-retention.ts`   |
-| POST   | `/api/events`                           | `App/backend/api/create-event.ts`    |
-| GET    | `/api/events/:id`                       | `App/backend/api/get-event.ts`       |
-| POST   | `/api/events/:id/responses`             | `App/backend/api/create-response.ts` |
-| PUT    | `/api/events/:id/responses/:responseId` | `App/backend/api/update-response.ts` |
-| DELETE | `/api/events/:id/responses/:responseId` | `App/backend/api/delete-response.ts` |
+The backend calculates when everyone is free (`shared/common-ground.ts`); the frontend only displays
+it.
 
-Each handler receives the Prisma client explicitly. Endpoint URLs and response shapes are retained.
-JSON request bodies are limited to 128 KiB. Public errors do not expose database connection details.
-Write-origin checks and the bounded write limiter remain in `app.ts`.
+## Retention
 
-## Data consistency
+The retention period is one row in `event_retention_config`, 12 months to start with. Expiry is not
+stored: an event expires `months` calendar months after `created_at`, in UTC (Jan 31 + 1 month = Feb
+28 or 29). Expired events return 410 but stay in the database until someone runs `pnpm db:cleanup`,
+which deletes them together with their windows, responses and availability. Nothing runs cleanup
+automatically.
 
-Response create/update/delete operations each run in one Prisma transaction. The transaction first
-locks the event row, then rechecks the schedule revision, the event's expiry and the response
-revision, so concurrent writes to one event run one at a time and stale writes fail with 409.
-Deleting a response cascades only to its availability. The backend computes everyone-free
-intersections; the frontend displays and highlights them.
+## Database rules
 
-Event expiry is not stored: it is computed from `created_at` and the retention policy, as described
-in [retention](retention.md). Length and range rules are CHECK constraints in the migration SQL,
-because the Prisma schema cannot express them.
-
-Prisma's PostgreSQL adapter uses one bounded connection pool.
-
-## Deployment
-
-The image includes frontend assets, the compiled backend and cleanup command, and the Prisma schema
-and migrations. PostgreSQL runs separately with a named data volume. Compose waits for PostgreSQL
-readiness and successful migrations before starting the application. The application health check
-verifies database access.
-
-The optional production Compose override supplies Caddy for HTTPS. Existing servers that already run
-Nginx, Caddy or another ingress should reuse that proxy instead of creating a competing listener on
-ports 80/443.
-
-One Node process is the initial deployment. The write limiter is intentionally per-process; a
-deployment with multiple app instances must select a shared limiter or apply the limit at its
-trusted ingress.
-
-## Build output and migrations
-
-Build output is separated: `dist/client` contains the frontend and `dist/node` contains the Node
-backend.
-
-Prisma Migrate records applied migrations in the `_prisma_migrations` table, and
-`prisma migrate deploy` applies only migration folders not recorded there. It does not detect edits
-to a migration that was already applied, so change the schema with a new migration rather than by
-editing an old one.
+Length limits (title 100, description 1000, names 60 characters), "end after start" for time ranges,
+and the 1–1200 month range are CHECK constraints added by hand at the end of the first migration,
+because `schema.prisma` cannot express them. A request that breaks one gets a 503.
