@@ -12,7 +12,6 @@ type AvailabilityGridBodyProps = {
   daysPerPage: number;
   cellContext: AvailabilityCellContext;
   scroll: RefObject<HTMLDivElement | null>;
-  zoom: number;
   isNarrowScreen: boolean;
   beginSelection: PointerEventHandler<HTMLDivElement>;
   extendSelection: PointerEventHandler<HTMLDivElement>;
@@ -32,7 +31,6 @@ export default function AvailabilityGridBody({
   daysPerPage,
   cellContext,
   scroll,
-  zoom,
   isNarrowScreen,
   beginSelection,
   extendSelection,
@@ -60,7 +58,7 @@ export default function AvailabilityGridBody({
       className={`time-grid-wrap ${group ? 'group-mode' : ''}`}
       style={
         {
-          '--slot-height': `${(isNarrowScreen ? 26 : 32) + (zoom - 1) * 12}px`,
+          '--slot-height': `${isNarrowScreen ? 26 : 32}px`,
           '--days': visibleDays.length,
         } as CSSProperties
       }
@@ -107,8 +105,6 @@ export default function AvailabilityGridBody({
                     {clockLabel(row.minute, row.minute % 60 ? minuteFormat : hourFormat)}
                     {row.occurrence > 0 && <small>{t('again')}</small>}
                   </>
-                ) : zoom > 1 ? (
-                  <small>:{String(row.minute % 60).padStart(2, '0')}</small>
                 ) : null}
               </div>
               {visibleDays.map(

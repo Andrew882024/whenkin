@@ -1,8 +1,6 @@
 /** Chinese interface messages, keyed by English text. */
 export const messages: Record<string, string> = {
   Menu: '菜单',
-  'Display options': '显示选项',
-  'Row height': '时间格高度',
   'No shared free time yet.': '暂无共同空闲时段。',
   month: '个月',
   months: '个月',
@@ -152,8 +150,6 @@ export const messages: Record<string, string> = {
   'Copy did not work. Select the link in the sharing panel and copy it manually.':
     '复制失败。请在分享窗口中选中链接并手动复制。',
   'Your availability grid': '你的空闲时间表',
-  'Smaller time slots': '缩小时间格',
-  'Larger time slots': '放大时间格',
   'Previous days': '前几天',
   'Next days': '后几天',
   again: '再次',

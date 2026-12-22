@@ -71,8 +71,6 @@ export default function AvailabilityGrid({
 }: Props) {
   const { t } = useLanguage();
   const weekly = event.schedule_mode === 'weekdays';
-  // Levels 1-3 increase row height; they do not change stored slot duration.
-  const [zoom, setZoom] = useState(1);
   const [page, setPage] = useState(0);
   const isNarrowScreen = useMediaQuery(
     '(width < 700px)',
@@ -305,8 +303,6 @@ export default function AvailabilityGrid({
       <AvailabilityGridTools
         view={view}
         onViewChange={onViewChange}
-        zoom={zoom}
-        onZoomChange={setZoom}
         paging={{
           page,
           firstColumn,
@@ -323,7 +319,6 @@ export default function AvailabilityGrid({
         daysPerPage={daysPerPage}
         cellContext={cellContext}
         scroll={scroll}
-        zoom={zoom}
         isNarrowScreen={isNarrowScreen}
         beginSelection={beginSelection}
         extendSelection={extendSelection}

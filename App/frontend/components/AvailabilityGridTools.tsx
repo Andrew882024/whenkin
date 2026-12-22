@@ -1,7 +1,6 @@
-/** Presents grid view, zoom, day navigation, and heatmap controls. */
+/** Presents grid view, day navigation, and heatmap controls. */
 import { useLanguage } from '../i18n/LanguageProvider';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import GridDisplayOptions from './GridDisplayOptions';
 import './availability-grid-tools.css';
 
 /** Current date-page boundaries and the action that changes the page index. */
@@ -17,8 +16,6 @@ type GridPaging = {
 type AvailabilityGridToolsProps = {
   view: 'personal' | 'group';
   onViewChange?: (view: 'personal' | 'group') => void;
-  zoom: number;
-  onZoomChange: (zoom: number) => void;
   paging: GridPaging;
   responderCount: number;
 };
@@ -26,13 +23,11 @@ type AvailabilityGridToolsProps = {
 /**
  * Grid toolbar component. Requests changes through callbacks without owning
  * viewport state. Group view shows the responder-count scale.
- * @returns View/zoom controls, optional date paging, and the group legend.
+ * @returns View controls, optional date paging, and the group legend.
  */
 export default function AvailabilityGridTools({
   view,
   onViewChange,
-  zoom,
-  onZoomChange,
   paging,
   responderCount,
 }: AvailabilityGridToolsProps) {
@@ -68,9 +63,6 @@ export default function AvailabilityGridTools({
               {t('Group Availability')}
             </button>
           </div>
-        </div>
-        <div className="grid-tool-actions">
-          <GridDisplayOptions zoom={zoom} onZoomChange={onZoomChange} />
         </div>
         {paging.totalDays > paging.daysPerPage && (
           <div className="grid-pager">
