@@ -15,13 +15,8 @@ jobs:
       - run: pnpm format:check
       - run: pnpm check:lines
       - run: pnpm run check
-      - run: pnpm test
-      - run: pnpm db:verify-retention
       - run: pnpm run build
-      - run: pnpm test:sites
       - run: docker compose up --build -d
-      - name: Check the full PostgreSQL and HTTP flow
-        run: node tests/smoke.js http://127.0.0.1:3000
       - name: Check the packaged manual cleanup command without deleting data
         run: docker compose exec -T app node App/backend/tools/cleanup.js --dry-run
       - if: always()

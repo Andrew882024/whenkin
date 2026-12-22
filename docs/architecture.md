@@ -102,8 +102,7 @@ return the React document rather than a redirect with an empty body.
 The Worker resolves the application document internally using `/` and, when necessary,
 `/index.html`. It accepts only a successful HTML response because hosted assets can redirect the
 index file to the root even when local asset settings differ. This keeps the browser on its original
-event URL; an asset redirect is never rewritten into an empty HTTP 200. Runtime smoke checks cover
-both canonical HTML handling and the local configuration.
+event URL; an asset redirect is never rewritten into an empty HTTP 200.
 
 Build output is separated: `dist/client` contains the frontend, `dist/node` contains the Node
 backend, and `dist/server/index.js` is the current-host Worker artifact. `dist/server/wrangler.json`

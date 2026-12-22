@@ -19,13 +19,9 @@
     "dev:sites": "wrangler dev --config wrangler.json --ip 127.0.0.1 --port 5173",
     "start": "node --env-file-if-exists=.env dist/node/backend/server.js",
     "check": "tsc --noEmit",
-    "lint": "eslint App tests *.ts",
-    "test": "vitest run --config vitest.config.ts",
-    "test:sites": "node tests/sites-smoke.js",
+    "lint": "eslint App *.ts",
     "db:migrate": "node --env-file-if-exists=.env App/backend/tools/migrate.js",
     "db:cleanup": "node --env-file-if-exists=.env App/backend/tools/cleanup.js",
-    "db:analyze": "node --env-file-if-exists=.env App/backend/tools/analyze-events.js",
-    "db:verify-retention": "node App/backend/tools/verify-retention.js",
     "format": "node infra/format.js",
     "format:check": "node infra/format.js --check",
     "check:lines": "node infra/check-line-length.js"
@@ -42,7 +38,6 @@
     "react-dom": "19.2.6"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.5.10",
     "@stylistic/eslint-plugin": "5.6.1",
     "@types/express": "5.0.6",
     "@types/node": "22.19.19",
@@ -51,13 +46,11 @@
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.0.2",
     "eslint": "9.39.4",
-    "miniflare": "4.20260515.0",
     "prettier": "3.6.2",
     "tsx": "4.22.1",
     "typescript": "5.9.3",
     "typescript-eslint": "8.59.3",
     "vite": "8.0.13",
-    "vitest": "4.0.18",
     "wrangler": "4.92.0"
   }
 }

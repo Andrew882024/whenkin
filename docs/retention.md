@@ -65,14 +65,9 @@ the active policy, even if an individual stored expiry was changed incorrectly. 
 an old event's windows, responses and availability with it. API expiry checks operate before
 physical cleanup.
 
-## Verification and release
-
-`pnpm db:verify-retention` uses disposable PGlite and synthetic timestamps to test 1, 2 and 12
-months. Evidence is written to ignored `outputs/retention-months-verification/`. It never reads
-`DATABASE_URL` or modifies production. Earlier reports in other output directories remain separate
-historical evidence.
+## Release
 
 Before releasing the new application, apply migration 009 to its database using `pnpm db:migrate`.
-GitHub's current `Check Whenkin` workflow runs tests, builds and Docker checks; it does not deploy
+GitHub's current `Check Whenkin` workflow runs checks, builds and Docker checks; it does not deploy
 the hosted website. A push to `main` alone does not publish these changes or migrate the production
 database.

@@ -112,7 +112,6 @@ also use an existing local PostgreSQL instance by setting `DATABASE_URL` in `.en
 
 ```sh
 pnpm check
-pnpm test
 pnpm build
 pnpm start
 ```
@@ -140,10 +139,6 @@ pnpm start
 - `pnpm db:cleanup`: Delete eligible old events and their child rows. Writes application data: Yes.
 - `pnpm db:cleanup --months 2 --dry-run`: Preview a proposed two-month cutoff. Writes application
   data: No.
-- `pnpm db:analyze --output outputs/analytics`: Generate the existing local analysis report. Writes
-  application data: Read-only database query; local report files.
-- `pnpm db:verify-retention`: Test cleanup using simulated dates and disposable PGlite data. Writes
-  application data: Test database only.
 
 Generated reports stay in ignored `outputs/`. Credentials belong in server environment variables or
 an ignored `.env` file, and are not included in browser code or the Docker build context.

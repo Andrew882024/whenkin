@@ -127,7 +127,7 @@ The next maintainer needs organization-controlled access to:
 Grant individual access through the organization's normal process. No personal shared root key or
 personal hosting account is required by the application.
 
-The retained current-host build can be checked with `pnpm build:sites` and `pnpm test:sites`; see
+The retained current-host build can be built with `pnpm build:sites`; see
 [setup](setup.md#current-hosting-during-the-transition). Removing this adapter, the Site identity,
 root `.dev.vars` support or the hosted database transport belongs after the EC2 cutover, not before
 it.
