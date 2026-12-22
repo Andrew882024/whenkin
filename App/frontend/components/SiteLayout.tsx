@@ -85,7 +85,6 @@ function Footer({
           <button
             type="button"
             className="shortcut-entry"
-            data-tour-shortcut
             aria-haspopup="dialog"
             aria-expanded={shortcutOpen}
             aria-busy={installing}

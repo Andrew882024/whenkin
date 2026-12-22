@@ -8,8 +8,7 @@ import TimezonePicker from '../components/TimezonePicker';
 import { projectWeekly } from '../../shared/weekly';
 import EventResults from '../components/event/EventResults';
 import ShareEventDialog from '../components/event/ShareEventDialog';
-import EventTour from '../components/EventTour';
-import { HeaderAction, useHeaderActions } from '../components/HeaderActions';
+import { HeaderAction } from '../components/HeaderActions';
 import Toast from '../components/Toast';
 import AvailabilityPopover from '../components/AvailabilityPopover';
 import EventUnavailablePage from './EventUnavailablePage';
@@ -27,7 +26,6 @@ const COPY_FEEDBACK_MS = 2200;
  */
 export default function EventPage({ id }: { id: string }) {
   const { t } = useLanguage();
-  const { menu } = useHeaderActions();
   const {
     event,
     zone,
@@ -119,7 +117,6 @@ export default function EventPage({ id }: { id: string }) {
       <HeaderAction name="share">
         <button
           type="button"
-          data-tour-share
           className="header-control"
           onClick={
             /* Open the page-owned sharing dialog from the shared header. */
@@ -128,9 +125,6 @@ export default function EventPage({ id }: { id: string }) {
         >
           <Link2 size={16} /> {t('Share Event')}
         </button>
-      </HeaderAction>
-      <HeaderAction name="guide">
-        <EventTour onOpen={menu.closeAndFocus} onRestoreFocus={menu.closeAndFocus} />
       </HeaderAction>
       {view === 'group' && inspection && (
         <AvailabilityPopover

@@ -9,7 +9,7 @@ import './site-header.css';
 
 /**
  * Responsive header component. Event sharing stays visible at every width;
- * the guide, new-event link, and language selector collapse only on event pages.
+ * the new-event link and language selector collapse only on event pages.
  * @returns The brand and navigation, with an optional mobile disclosure.
  */
 export default function SiteHeader({ showNewEvent }: { showNewEvent: boolean }) {
@@ -60,12 +60,9 @@ export default function SiteHeader({ showNewEvent }: { showNewEvent: boolean }) 
           )}
           <div id={id} className="header-secondary-panel" data-open={menu.open}>
             {showNewEvent ? (
-              <>
-                <HeaderActionSlot name="guide" />
-                <a className="header-control" href="/">
-                  <Plus size={16} /> {t('New Event')}
-                </a>
-              </>
+              <a className="header-control" href="/">
+                <Plus size={16} /> {t('New Event')}
+              </a>
             ) : (
               <a
                 className="header-help"

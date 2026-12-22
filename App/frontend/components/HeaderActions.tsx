@@ -3,15 +3,13 @@ import { createContext, useContext, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useDisclosure } from '../utils/use-disclosure';
 
-/** The two header locations used by an event page's controls. */
-type ActionName = 'share' | 'guide';
+/** The header location used by an event page's controls. */
+type ActionName = 'share';
 
 /** Header targets and navigation state; action logic remains in the page. */
 type HeaderContext = {
   share: HTMLDivElement | null;
-  guide: HTMLDivElement | null;
   setShare: (node: HTMLDivElement | null) => void;
-  setGuide: (node: HTMLDivElement | null) => void;
   menu: ReturnType<typeof useDisclosure>;
 };
 
@@ -23,13 +21,8 @@ const Context = createContext<HeaderContext | null>(null);
  */
 export function HeaderActionsProvider({ children }: { children: ReactNode }) {
   const [share, setShare] = useState<HTMLDivElement | null>(null);
-  const [guide, setGuide] = useState<HTMLDivElement | null>(null);
   const menu = useDisclosure();
-  return (
-    <Context.Provider value={{ share, guide, setShare, setGuide, menu }}>
-      {children}
-    </Context.Provider>
-  );
+  return <Context.Provider value={{ share, setShare, menu }}>{children}</Context.Provider>;
 }
 
 /**
@@ -50,12 +43,7 @@ export function useHeaderActions() {
  */
 export function HeaderActionSlot({ name }: { name: ActionName }) {
   const context = useHeaderActions();
-  return (
-    <div
-      className={`header-${name}-slot`}
-      ref={name === 'share' ? context.setShare : context.setGuide}
-    />
-  );
+  return <div className={`header-${name}-slot`} ref={context.setShare} />;
 }
 
 /**

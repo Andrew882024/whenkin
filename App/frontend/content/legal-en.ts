@@ -71,7 +71,7 @@ export const enLegalDocuments: Record<LegalKind, LegalDocument> = {
           'We detect your time zone, not GPS location. Providers receive IP addresses, ' +
             'browser headers, URLs, and request times, and may keep operational and ' +
             'security logs. Emails to us include your address and message.',
-          'Browser storage remembers language and guide dismissal, not responses or drafts. ' +
+          'Browser storage remembers your language, not responses or drafts. ' +
             'Clearing it does not delete server data. We add no advertising or third-party ' +
             'analytics trackers; providers may use security tools.',
         ],

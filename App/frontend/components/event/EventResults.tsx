@@ -44,7 +44,7 @@ export default function EventResults({
   );
   return (
     <aside className="results-sidebar">
-      <section className="people-card" data-tour-responders aria-busy={switching}>
+      <section className="people-card" aria-busy={switching}>
         <div className="sidebar-title">
           <h3>
             {t('Responders')} <span>{event.responses.length}</span>
@@ -92,7 +92,7 @@ export default function EventResults({
           ),
         )}
       </section>
-      <section className="suggestions-card" data-tour-shared-times>
+      <section className="suggestions-card">
         <div className="sidebar-title">
           <h2>{t('When Everyone Is Free')}</h2>
         </div>
