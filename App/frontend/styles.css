@@ -215,57 +215,6 @@ small {
   gap: 85px;
   padding: 58px 20px 72px;
 }
-.intro {
-  padding-top: 22px;
-}
-.intro h1 {
-  font-size: 65px;
-  letter-spacing: -3.8px;
-  line-height: 1.1;
-  font-weight: 650;
-  margin: 26px 0;
-}
-.intro h1 span {
-  position: relative;
-  white-space: nowrap;
-  z-index: 0;
-}
-.intro h1 span:after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: -5px;
-  bottom: 4px;
-  height: 17px;
-  background: var(--lime);
-  z-index: -1;
-  transform: rotate(-2deg);
-  border-radius: 3px;
-}
-.art-label {
-  position: absolute;
-  font-size: 11px;
-  color: #718577;
-  letter-spacing: 0.3px;
-}
-.art-label.first {
-  top: 14px;
-  left: 226px;
-  transform: rotate(5deg);
-}
-.art-label.second {
-  top: 172px;
-  left: 27px;
-  transform: rotate(-5deg);
-}
-.art-label.shared {
-  bottom: 0;
-  left: 85px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  color: var(--primary);
-}
 .how-it-works ol {
   padding: 0;
   margin: 18px 0;
@@ -345,12 +294,6 @@ small {
   font-size: 12px;
   font-weight: 550;
 }
-.field-help {
-  font-size: 11px;
-  color: var(--muted);
-  margin: 10px 0 20px;
-  line-height: 1.65;
-}
 .optional {
   font-size: 10px;
   font-weight: 400;
@@ -372,9 +315,11 @@ small {
 .calendar-heading {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   font-size: 13px;
   margin-bottom: 8px;
+  gap: 8px 4px;
+  flex-wrap: wrap;
 }
 .calendar-heading > div {
   display: flex;
@@ -527,16 +472,6 @@ small {
   justify-content: space-between;
   padding: 15px 18px;
 }
-.privacy-note {
-  font-size: 9px;
-  line-height: 1.6;
-  margin: 15px 0 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  color: #81907e;
-}
 .error-message {
   font-size: 12px;
   color: var(--danger);
@@ -616,6 +551,7 @@ small {
   padding: 8px 13px;
   font-size: 11px;
   color: #6f8273;
+  white-space: normal;
 }
 .segmented button[aria-pressed='true'] {
   background: #fff;
@@ -674,13 +610,6 @@ small {
   min-height: 51px;
   padding: 10px 3px;
   text-align: center;
-}
-.time-corner {
-  font-size: 8px;
-  color: #829180;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 .day-heading {
   border-left: 1px solid #e5ebdf;
@@ -869,21 +798,12 @@ small {
   .create-card {
     padding: 32px;
   }
-  .intro {
-    padding-top: 35px;
-  }
-  .intro h1 {
-    font-size: 70px;
-  }
 }
 @media (max-width: 1050px) {
   .create-page {
     grid-template-columns: 1fr 440px;
     gap: 40px;
     padding-inline: 30px;
-  }
-  .intro h1 {
-    font-size: 56px;
   }
   .event-layout {
     grid-template-columns: minmax(0, 1fr) 270px;
@@ -914,13 +834,6 @@ small {
   }
   .create-card {
     padding: 24px 22px;
-  }
-  .intro h1 {
-    font-size: 46px;
-    letter-spacing: -2.5px;
-  }
-  .intro .eyebrow {
-    font-size: 8px;
   }
   .how-it-works {
     max-width: 260px;
@@ -986,24 +899,6 @@ small {
     width: 32px;
     height: 32px;
   }
-  .create-page {
-    display: block;
-    padding: 30px 18px 45px;
-    max-width: 520px;
-  }
-  .intro {
-    padding-top: 3px;
-  }
-  .intro h1 {
-    font-size: 49px;
-    line-height: 1.12;
-    margin: 18px 0;
-    letter-spacing: -2.5px;
-  }
-  .create-card {
-    padding: 24px 20px 22px;
-    border-radius: 17px;
-  }
   .form-heading h2 {
     font-size: 22px;
   }
@@ -1063,18 +958,6 @@ small {
   .zone-offset {
     font-size: 10px;
   }
-  .privacy-note {
-    font-size: 8px;
-  }
-  .event-heading {
-    gap: 10px;
-    margin: 8px 0 24px;
-  }
-  .event-heading h1 {
-    font-size: 27px;
-    letter-spacing: -1px;
-    margin-bottom: 12px;
-  }
   .event-heading > .button {
     font-size: 10px;
     padding: 9px;
@@ -1112,11 +995,6 @@ small {
   .participant-line p small {
     font-size: 9px;
     max-width: 160px;
-  }
-  .segmented.small button {
-    padding: 9px 10px;
-    font-size: 10px;
-    min-height: 36px;
   }
   .day-heading {
     min-height: 54px !important;
@@ -1404,16 +1282,8 @@ small {
   font-size: 12px;
   cursor: pointer;
 }
-.intro h1 span {
-  white-space: normal;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
 html[lang='zh-CN'] .eyebrow {
   letter-spacing: 0.8px;
-}
-html[lang='zh-CN'] .intro h1 {
-  letter-spacing: -1px;
 }
 .site-header nav {
   display: flex;
@@ -1421,8 +1291,7 @@ html[lang='zh-CN'] .intro h1 {
   gap: 18px;
 }
 .field,
-.participant-line,
-.intro {
+.participant-line {
   min-width: 0;
 }
 .button,
@@ -1437,24 +1306,20 @@ html[lang='zh-CN'] .intro h1 {
   overflow-wrap: anywhere;
 }
 .time-corner {
+  font-size: 8px;
+  color: #829180;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow-wrap: anywhere;
 }
 @media (max-width: 699px) {
-  .language-selector select {
-    font-size: 12px;
-    min-height: 35px;
-    max-width: 118px;
-  }
   .language-selector > svg {
     width: 14px;
   }
-  .brand {
-    padding-top: 4px;
-  }
-  .site-header .intro h1 {
-    font-size: 45px;
-  }
   .event-heading {
+    gap: 10px;
+    margin: 8px 0 24px;
     flex-wrap: wrap;
   }
   .event-heading > div {
@@ -1467,10 +1332,6 @@ html[lang='zh-CN'] .intro h1 {
     max-width: none;
     flex-basis: 100%;
     margin-left: 0;
-  }
-  .intro h1 span:after {
-    height: 13px;
-    bottom: 3px;
   }
 }
 
@@ -1496,17 +1357,6 @@ html[lang='zh-CN'] .intro h1 {
 .participant-name input {
   max-width: 100%;
   min-width: 0;
-}
-.participant-name .name-error,
-.participant-name .field-help {
-  grid-column: 1/-1;
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-.name-error {
-  color: var(--danger);
 }
 input[aria-invalid='true'] {
   border-color: var(--danger);
@@ -1534,9 +1384,6 @@ input[aria-invalid='true'] {
   padding: 0;
   touch-action: none;
   position: relative;
-}
-.segmented button {
-  white-space: normal;
 }
 .event-description {
   font-size: 12px;
@@ -1569,9 +1416,14 @@ input[aria-invalid='true'] {
     min-height: 42px;
   }
   .segmented.small button {
+    padding: 9px 10px;
+    font-size: 10px;
     min-height: 42px;
   }
   .event-heading h1 {
+    font-size: 27px;
+    letter-spacing: -1px;
+    margin-bottom: 12px;
     max-width: 100%;
   }
 }
@@ -1794,15 +1646,6 @@ input[aria-invalid='true'] {
 .schedule-picker {
   margin-bottom: 20px;
 }
-.schedule-mode-switch {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  padding: 4px;
-  background: var(--soft);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
 .schedule-mode-switch button {
   display: flex;
   align-items: center;
@@ -1877,12 +1720,6 @@ input[aria-invalid='true'] {
   max-width: none;
 }
 @media (max-width: 699px) {
-  .create-page .intro {
-    padding-bottom: 0;
-  }
-  .create-page .intro h1 {
-    margin-top: 0;
-  }
   .guide-page {
     padding: 20px 16px 40px;
   }
@@ -1935,12 +1772,6 @@ input[aria-invalid='true'] {
 .participant-name-field {
   min-width: 0;
 }
-.participant-name-field .field-help,
-.participant-name-field .name-error {
-  margin: 8px 0 0;
-  font-size: 11px;
-  line-height: 1.5;
-}
 .participant-name > label {
   align-self: start;
   padding-top: 13px;
@@ -1948,10 +1779,6 @@ input[aria-invalid='true'] {
 @media (max-width: 699px) {
   .participant-name > label {
     padding-top: 0;
-  }
-  .participant-name-field .field-help,
-  .participant-name-field .name-error {
-    font-size: 12px;
   }
 }
 
@@ -2017,6 +1844,13 @@ input[aria-invalid='true'] {
 }
 
 .schedule-mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
   margin-bottom: 18px;
 }
 
@@ -2031,11 +1865,6 @@ input[aria-invalid='true'] {
 }
 
 /* Calendar jumps stay compact instead of stretching across the date grid. */
-.calendar-heading {
-  gap: 8px 4px;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-}
 .calendar-heading .calendar-selects {
   display: grid;
   grid-template-columns: minmax(7.75rem, 1fr) clamp(4.25rem, 17vw, 5rem);
@@ -2071,17 +1900,6 @@ input[aria-invalid='true'] {
 /* Reuse the form and result styles for the simplified controls. */
 .fields-row.two-fields {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.selection-group {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  min-width: 0;
-}
-.selection-heading {
-  font-size: 12px;
-  font-weight: 600;
-  margin: 6px 0 2px;
 }
 
 .share-heading {
@@ -2175,9 +1993,12 @@ input[aria-invalid='true'] {
     font-size: 22px;
   }
   .brand {
+    padding-top: 4px;
     gap: 6px;
   }
   .language-selector select {
+    font-size: 12px;
+    min-height: 35px;
     max-width: 110px;
   }
 }
@@ -2272,9 +2093,14 @@ button.person > svg {
     margin-inline: 0;
   }
   .create-page {
+    display: block;
+    padding: 30px 18px 45px;
+    max-width: 520px;
     padding-inline: 22px;
   }
   .create-card {
+    padding: 24px 20px 22px;
+    border-radius: 17px;
     padding-inline: 20px;
   }
   .calendar {
@@ -2300,14 +2126,6 @@ button.person > svg {
   max-width: 560px;
   gap: 18px;
   padding-top: 32px;
-}
-.create-page .intro {
-  padding: 0;
-}
-@media (max-width: 699px) {
-  .create-page .intro {
-    margin-bottom: 18px;
-  }
 }
 
 /* Show shared time cards directly on the page, without a surrounding card. */
