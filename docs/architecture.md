@@ -14,12 +14,13 @@ accessed only through Prisma.
 - `App/backend/api`: one file per endpoint, including its queries.
 - `App/backend/shared`: backend code used by several endpoints: validation, event loading,
   everyone-free calculation, retention, errors and the write limiter.
-- `App/backend/db`: creates the Prisma client. The generated client in `db/generated` is ignored by
-  git and recreated by `pnpm install`.
+- `App/backend/db`: everything about the database: `schema.prisma`, `migrations/`, the Prisma CLI
+  config `prisma.config.ts`, and `client.ts`, which creates the Prisma client. The generated client
+  in `db/generated` is ignored by git and recreated by `pnpm install`. Run Prisma commands through
+  the `db:*` package scripts, which pass the config's location.
 - The frontend and backend share no code. Where both need the same type or rule (the event types,
   page routes, the expired-event message), each side keeps its own copy, so a change to one must be
   made in both.
-- `prisma/`: the schema and migrations.
 
 ## API
 

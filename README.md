@@ -30,7 +30,7 @@ pnpm dev                         # Vite on :5173, API on :3000
 ```
 
 pnpm skips `prisma generate` when nothing needs installing, so after pulling a schema change run
-`pnpm exec prisma generate`.
+`pnpm db:generate`.
 
 ## Commands
 
@@ -47,8 +47,8 @@ pnpm skips `prisma generate` when nothing needs installing, so after pulling a s
 | `pnpm db:cleanup`                   | Delete those events and their responses               |
 | `pnpm db:cleanup --months 6`        | Save a new retention period, then delete expired ones |
 
-To change the database schema, edit `prisma/schema.prisma` and run
-`pnpm exec prisma migrate dev --name <change>`. Never edit a migration that was already applied.
+To change the database schema, edit `App/backend/db/schema.prisma` and run
+`pnpm db:migrate:dev --name <change>`. Never edit a migration that was already applied.
 
 ## Configuration
 
@@ -68,9 +68,8 @@ must be percent-encoded.
 ```text
 App/
   frontend/   React pages, components, browser API calls, hooks and translations
-  backend/    Express server: api/ has one file per endpoint, db/ the Prisma client,
-              cleanup.ts the retention cleanup command
-prisma/       Database schema and migrations
+  backend/    Express server: api/ has one file per endpoint, db/ the database schema,
+              migrations and Prisma client, cleanup.ts the retention cleanup command
 infra/        Dockerfile, Caddyfile and build/format scripts
 ```
 

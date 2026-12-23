@@ -19,7 +19,7 @@ const SOURCE_EXTENSIONS = /\.(?:[cm]?js|tsx?|css|sql|json|ya?ml|html|svg|sh|ps1|
  * @returns Whether the tracked or untracked file is part of this source check.
  */
 function isAuthoredSource(file) {
-  if (GENERATED_FILES.has(file) || file.startsWith('prisma/migrations/')) {
+  if (GENERATED_FILES.has(file) || file.startsWith('App/backend/db/migrations/')) {
     return false;
   }
   if (/^(?:node_modules|dist|outputs|\.qa-cache|\.git)\//.test(file)) {

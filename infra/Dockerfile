@@ -4,9 +4,9 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends openssl \
   && rm -rf /var/lib/apt/lists/*
 RUN npm install --global pnpm@11.25.0
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc prisma.config.ts ./
-# Installing runs prisma generate, which reads the schema.
-COPY prisma ./prisma
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+# Installing runs prisma generate, which reads the Prisma config and schema.
+COPY App/backend/db/prisma.config.ts App/backend/db/schema.prisma ./App/backend/db/
 RUN pnpm install --frozen-lockfile
 COPY App ./App
 COPY tsconfig.json vite.config.ts ./
@@ -23,8 +23,8 @@ COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 # The migrate service runs prisma migrate deploy from this same image.
-COPY prisma.config.ts ./
-COPY prisma ./prisma
+COPY App/backend/db/prisma.config.ts App/backend/db/schema.prisma ./App/backend/db/
+COPY App/backend/db/migrations ./App/backend/db/migrations
 COPY App/backend/tools ./App/backend/tools
 USER node
 EXPOSE 3000

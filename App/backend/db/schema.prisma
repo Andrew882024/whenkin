@@ -3,7 +3,7 @@
 
 generator client {
   provider            = "prisma-client"
-  output              = "../App/backend/db/generated"
+  output              = "./generated"
   runtime             = "nodejs"
   moduleFormat        = "esm"
   importFileExtension = "js"

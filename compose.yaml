@@ -29,7 +29,12 @@ services:
 
   migrate:
     <<: *app-image
-    command: ["node_modules/.bin/prisma", "migrate", "deploy"]
+    command:
+      - node_modules/.bin/prisma
+      - migrate
+      - deploy
+      - --config
+      - App/backend/db/prisma.config.ts
     depends_on:
       db:
         condition: service_healthy
