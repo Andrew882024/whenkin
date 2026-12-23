@@ -1,4 +1,4 @@
-/** Creates the Prisma client used by the server and the cleanup command. */
+/** Creates the Prisma client used by the server. */
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from './generated/client.js';
 

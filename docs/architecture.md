@@ -54,9 +54,7 @@ it.
 
 The retention period is one row in `event_retention_config`, 12 months to start with. Expiry is not
 stored: an event expires `months` calendar months after `created_at`, in UTC (Jan 31 + 1 month = Feb
-28 or 29). Expired events return 410 but stay in the database until someone runs `pnpm db:cleanup`,
-which deletes them together with their windows, responses and availability. Nothing runs cleanup
-automatically.
+28 or 29). Expired events return 410 and stay in the database; nothing deletes them.
 
 ## Database rules
 

@@ -20,7 +20,6 @@
     "db:generate": "prisma generate --config App/backend/db/prisma.config.ts",
     "db:migrate": "prisma migrate deploy --config App/backend/db/prisma.config.ts",
     "db:migrate:dev": "prisma migrate dev --config App/backend/db/prisma.config.ts",
-    "db:cleanup": "node --env-file-if-exists=.env --import tsx App/backend/cleanup.ts",
     "format": "node infra/format.js",
     "format:check": "node infra/format.js --check",
     "check:lines": "node infra/check-line-length.js"

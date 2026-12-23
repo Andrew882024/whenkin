@@ -31,12 +31,3 @@ export function retentionDeadline(created: Date, months: number) {
   const utc = Temporal.Instant.fromEpochMilliseconds(created.getTime()).toZonedDateTimeISO('UTC');
   return new Date(utc.add({ months }).epochMilliseconds);
 }
-
-/**
- * Latest creation time that has certainly expired at `now`. Every event created at or before
- * it is past its deadline. Because of the month-end rule, an event created on the 29th to 31st
- * can expire up to three days before it falls under this cutoff.
- */
-export function retentionCutoff(now: Date, months: number) {
-  return retentionDeadline(now, -months);
-}

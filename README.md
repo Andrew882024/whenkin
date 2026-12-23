@@ -34,25 +34,22 @@ pnpm skips `prisma generate` when nothing needs installing, so after pulling a s
 
 ## Commands
 
-| Command                             | What it does                                          |
-| ----------------------------------- | ----------------------------------------------------- |
-| `pnpm dev`                          | Frontend and API with live reload                     |
-| `pnpm check`                        | TypeScript check                                      |
-| `pnpm lint`                         | ESLint                                                |
-| `pnpm format` / `pnpm format:check` | Format source / check formatting                      |
-| `pnpm check:lines`                  | Enforce the 100-character line limit                  |
-| `pnpm build` / `pnpm start`         | Build, then run the built server on :3000             |
-| `pnpm db:migrate`                   | Apply pending Prisma migrations                       |
-| `pnpm db:cleanup --dry-run`         | Count events past their retention period              |
-| `pnpm db:cleanup`                   | Delete those events and their responses               |
-| `pnpm db:cleanup --months 6`        | Save a new retention period, then delete expired ones |
+| Command                             | What it does                              |
+| ----------------------------------- | ----------------------------------------- |
+| `pnpm dev`                          | Frontend and API with live reload         |
+| `pnpm check`                        | TypeScript check                          |
+| `pnpm lint`                         | ESLint                                    |
+| `pnpm format` / `pnpm format:check` | Format source / check formatting          |
+| `pnpm check:lines`                  | Enforce the 100-character line limit      |
+| `pnpm build` / `pnpm start`         | Build, then run the built server on :3000 |
+| `pnpm db:migrate`                   | Apply pending Prisma migrations           |
 
 To change the database schema, edit `App/backend/db/schema.prisma` and run
 `pnpm db:migrate:dev --name <change>`. Never edit a migration that was already applied.
 
 ## Configuration
 
-- `DATABASE_URL`: PostgreSQL URL for the server, the Prisma CLI and cleanup.
+- `DATABASE_URL`: PostgreSQL URL for the server and the Prisma CLI.
 - `PORT` (or `API_PORT`) and `HOST`: server listener, default `127.0.0.1:3000`.
 - `PUBLIC_ORIGIN`: public site origin, used to check where writes come from. Leave unset in
   development.
@@ -69,7 +66,7 @@ must be percent-encoded.
 App/
   frontend/   React pages, components, browser API calls, hooks and translations
   backend/    Express server: api/ has one file per endpoint, db/ the database schema,
-              migrations and Prisma client, cleanup.ts the retention cleanup command
+              migrations and Prisma client
 infra/        Dockerfile, Caddyfile and build/format scripts
 ```
 

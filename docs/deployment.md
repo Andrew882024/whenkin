@@ -42,15 +42,6 @@ docker compose up -d app
 `migrate` runs `prisma migrate deploy`, which applies only migrations the database has not seen yet.
 Afterwards check `docker compose ps` and the logs.
 
-## Cleanup
-
-Old events are deleted only when you run cleanup. Inside the container:
-
-```sh
-docker compose exec app node dist/node/backend/cleanup.js --dry-run   # count only
-docker compose exec app node dist/node/backend/cleanup.js             # delete
-```
-
 ## Backups
 
 A Docker volume survives container rebuilds but not the loss of the server's disk, so keep copies
