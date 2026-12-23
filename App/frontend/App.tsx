@@ -4,11 +4,10 @@ import { useEffect } from 'react';
 import { pageRoute } from '../shared/routes';
 import { ArrowRight } from 'lucide-react';
 import SiteLayout from './components/SiteLayout/SiteLayout';
-import LegalPage from './pages/LegalPage';
+import LegalPage, { legalDocuments } from './pages/LegalPage';
 import CreateEventPage from './pages/CreateEventPage';
 import EventPage from './pages/EventPage';
 import HowItWorksPage from './pages/HowItWorksPage';
-import { legalDocuments } from './content/legal';
 
 /**
  * Application root that selects the current page and its localized document

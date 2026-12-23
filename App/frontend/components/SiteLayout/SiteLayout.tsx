@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import SiteHeader from './SiteHeader';
 import { HeaderActionsProvider } from '../HeaderActions';
 import { BRAND } from '../../brand';
-import { LEGAL } from '../../content/legal';
+import Copyright from './Copyright';
 import EventLimits from '../EventLimits';
 import RetentionPolicyProvider from '../shared/RetentionPolicyProvider';
 
@@ -61,10 +61,7 @@ function Footer({
           <a href="/privacy">{t('Privacy Policy')}</a>
         </span>
       </nav>
-      <span className="footer-copyright">
-        © {new Date().getFullYear()} {LEGAL.operator}
-        <span className="footer-dot" aria-hidden="true" />
-      </span>
+      <Copyright />
     </footer>
   );
 }
