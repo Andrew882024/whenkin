@@ -1,6 +1,6 @@
 import { Temporal } from '@js-temporal/polyfill';
 
-// Shared by the calendar and API so every selectable future date can be saved.
+// The first date the calendar offers.
 export const FIRST_EVENT_DATE = Temporal.PlainDate.from('2026-01-01');
 // Four-digit years keep calendar dates compatible with the API's YYYY-MM-DD format.
 export const LAST_EVENT_DATE = Temporal.PlainDate.from('9999-12-31');

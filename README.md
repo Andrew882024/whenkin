@@ -70,7 +70,6 @@ App/
   frontend/   React pages, components, browser API calls, hooks and translations
   backend/    Express server: api/ has one file per endpoint, db/ the Prisma client,
               cleanup.ts the retention cleanup command
-  shared/     Types and time/date rules used by both sides
 prisma/       Database schema and migrations
 infra/        Dockerfile, Caddyfile and build/format scripts
 ```

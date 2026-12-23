@@ -4,11 +4,12 @@ import { loadEvent } from '../api/load-event';
 import { ApiError } from '../api/client';
 import { saveEventResponse, removeEventResponse } from '../api/responses';
 import { allSlots, deviceTimezone, slotsToRanges, slotDuration } from './time';
-import type { MeetingEvent, ResponseData } from '../../shared/types';
+import type { MeetingEvent, ResponseData } from './types';
 import type { SlotInspection } from '../components/shared/SlotDetails';
-import { EVENT_EXPIRED_MESSAGE } from '../../shared/event-limits';
 import { useNotice } from './use-notice';
 import { useEventSync } from './use-event-sync';
+
+const EVENT_EXPIRED_MESSAGE = 'This event has expired.';
 
 /**
  * React Hook for one event's reply editor, manual saving, switching, and deletion.

@@ -1,4 +1,4 @@
-import type { Candidate, ResponseData, TimeRange } from '../../shared/types.js';
+import type { Candidate, ResponseData, TimeRange } from './types.js';
 
 /**
  * Changes in open event windows and responder ranges at one sweep

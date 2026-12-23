@@ -1,6 +1,6 @@
 import { useLanguage } from '../i18n/LanguageProvider';
 import type { Ref } from 'react';
-import { EVENT_INPUT_LIMITS } from '../../shared/event-input';
+import { EVENT_INPUT_LIMITS } from '../utils/event-input';
 
 /**
  * Name value, input reference, and validation state for the reply-name

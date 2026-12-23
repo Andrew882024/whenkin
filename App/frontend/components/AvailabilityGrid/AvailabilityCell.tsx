@@ -3,7 +3,7 @@ import { useLanguage } from '../../i18n/LanguageProvider';
 import { slotDuration, formatDay, formatTime, zoneLabel, type GridCell } from '../../utils/time';
 import { availabilityColor } from '../../utils/group-availability';
 import { paintSelection } from '../../utils/selection';
-import type { MeetingEvent } from '../../../shared/types';
+import type { MeetingEvent } from '../../utils/types';
 import type { SlotInspection } from '../shared/SlotDetails';
 
 /**

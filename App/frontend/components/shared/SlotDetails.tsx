@@ -2,7 +2,7 @@ import { useLanguage } from '../../i18n/LanguageProvider';
 import { Check, X } from 'lucide-react';
 import { displayRange, slotDuration } from '../../utils/time';
 import { inspectAvailability } from '../../utils/group-availability';
-import type { MeetingEvent, TimeRange } from '../../../shared/types';
+import type { MeetingEvent, TimeRange } from '../../utils/types';
 
 /**
  * Stored slot starts, displayed range, and optional anchor for

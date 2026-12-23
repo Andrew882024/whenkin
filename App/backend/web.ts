@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { createApp, type AppOptions } from './app.js';
 import { errorHandler } from './shared/errors.js';
 import type { PrismaClient } from './db/client.js';
-import { pageRoute } from '../shared/routes.js';
+import { pageRoute } from './shared/routes.js';
 
 /**
  * Add built frontend files and page routes to the API for the Node deployment.

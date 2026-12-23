@@ -1,21 +1,11 @@
 import { Temporal } from '@js-temporal/polyfill';
-import { allSlots, slotsToRanges, slotDuration } from './time.js';
-import type { MeetingEvent, TimeRange } from './types.js';
+import { allSlots, slotsToRanges, slotDuration } from './time';
+import type { MeetingEvent, TimeRange } from './types';
 
 // A weekday poll represents a typical week, not dated appointments. Its shared
 // wall-clock slots use a fixed Monday–Sunday coordinate system in PostgreSQL.
 // The UTC suffix is an encoding, not a claim that these are real UTC meetings.
 export const WEEK_START = '2000-01-03';
-
-/**
- * Map weekday numbers (Monday = 1) to dates in the fixed storage week.
- * @returns A YYYY-MM-DD storage date; it does not identify an actual meeting date.
- */
-export function weekdayDate(day: number) {
-  return Temporal.PlainDate.from(WEEK_START)
-    .add({ days: day - 1 })
-    .toString();
-}
 
 /**
  * Display a weekly poll in another zone using its creation time for DST offsets.

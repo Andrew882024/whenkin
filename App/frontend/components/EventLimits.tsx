@@ -2,7 +2,7 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import { CalendarClock } from 'lucide-react';
 import { useRetentionPolicy } from './shared/RetentionPolicyProvider';
 import { retentionDuration } from '../utils/retention-label';
-import type { RetentionPolicy } from '../../shared/retention.js';
+import type { RetentionPolicy } from '../utils/retention';
 
 /**
  * Shared expiry-message component driven by the current retention policy.

@@ -2,7 +2,7 @@ import { getLocale, translate, type Language, useLanguage } from '../i18n/Langua
 
 /** Selects local start/end clock values without converting them to instants. */
 
-import { NEW_EVENT_SLOT_MINUTES } from '../../shared/time';
+import { NEW_EVENT_SLOT_MINUTES } from '../utils/time';
 
 // Half-hour choices include next-day midnight, which is only offered as an end.
 const times = Array.from(

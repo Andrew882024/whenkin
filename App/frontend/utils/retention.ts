@@ -1,11 +1,11 @@
-/** @typedef {{ readonly value: number, readonly unit: 'month' }} RetentionPolicy */
+/** Retention policy received from the API, used for expiry wording. */
+export type RetentionPolicy = { readonly value: number; readonly unit: 'month' };
 
 /**
  * Return a whole month count from 1 to 1200, or throw for an invalid duration.
- * @param {unknown} value
  * @returns The validated duration in whole calendar months.
  */
-export function validateRetentionMonths(value) {
+function validateRetentionMonths(value: unknown) {
   if (!Number.isInteger(value) || typeof value !== 'number' || value < 1 || value > 1200) {
     throw new Error('Retention must be a whole number of months from 1 to 1200.');
   }
@@ -14,10 +14,9 @@ export function validateRetentionMonths(value) {
 
 /**
  * Validate the API policy and return a read-only month-based value.
- * @param {unknown} input
- * @returns {Readonly<RetentionPolicy>} A frozen month-based policy for cleanup and expiry wording.
+ * @returns A frozen month-based policy for expiry wording.
  */
-export function parseRetentionPolicy(input) {
+export function parseRetentionPolicy(input: unknown): Readonly<RetentionPolicy> {
   if (
     !input ||
     typeof input !== 'object' ||

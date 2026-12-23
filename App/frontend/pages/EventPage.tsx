@@ -5,7 +5,7 @@ import { Link2, LoaderCircle } from 'lucide-react';
 import ParticipantName from '../components/ParticipantName';
 import AvailabilityGrid from '../components/AvailabilityGrid/AvailabilityGrid';
 import TimezonePicker from '../components/TimezonePicker';
-import { projectWeekly } from '../../shared/weekly';
+import { projectWeekly } from '../utils/weekly';
 import EventResults from '../components/EventResults/EventResults';
 import ShareEventDialog from '../components/ShareEventDialog/ShareEventDialog';
 import { HeaderAction } from '../components/HeaderActions';

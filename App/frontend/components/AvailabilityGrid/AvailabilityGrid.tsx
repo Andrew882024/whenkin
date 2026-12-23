@@ -6,12 +6,12 @@ import AvailabilityGridTools from './AvailabilityGridTools';
 import AvailabilityGridBody from './AvailabilityGridBody';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { gridModel, GRID_ROW_MINUTES, slotDuration } from '../../utils/time';
-import type { MeetingEvent, TimeRange } from '../../../shared/types';
+import type { MeetingEvent, TimeRange } from '../../utils/types';
 import { clearsSelection, paintSelection } from '../../utils/selection';
 import { groupAvailability } from '../../utils/group-availability';
 import { scrollGrid } from '../../utils/grid-scroll';
 import type { SlotInspection } from '../shared/SlotDetails';
-import { projectWeekly } from '../../../shared/weekly';
+import { projectWeekly } from '../../utils/weekly';
 
 const MOBILE_BREAKPOINT_PX = 700;
 

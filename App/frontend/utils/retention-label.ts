@@ -1,5 +1,5 @@
 import { getLocale, translate, type Language } from '../i18n/LanguageProvider';
-import type { RetentionPolicy } from '../../shared/retention.js';
+import type { RetentionPolicy } from './retention';
 
 /**
  * Format the month count in the selected language, using years for multiples of 12.

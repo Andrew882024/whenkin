@@ -1,5 +1,5 @@
 /** Creates or updates a reply and saves its availability in one transaction. */
-import { isTimezone } from '../../shared/time.js';
+import { isTimezone } from '../shared/time.js';
 import { Problem, checkId, trimText } from '../shared/validation.js';
 import { lockEvent, readEvent, requireEventResponse } from '../shared/event-queries.js';
 import { body } from '../shared/request.js';

@@ -1,7 +1,17 @@
 /** Event lifetime: each event expires a whole number of calendar months after creation. */
 import { Temporal } from '@js-temporal/polyfill';
 import type { PrismaClient } from '../db/client.js';
-import { validateRetentionMonths } from '../../shared/retention.js';
+
+/**
+ * Return a whole month count from 1 to 1200, or throw for an invalid duration.
+ * @returns The validated duration in whole calendar months.
+ */
+export function validateRetentionMonths(value: unknown) {
+  if (!Number.isInteger(value) || typeof value !== 'number' || value < 1 || value > 1200) {
+    throw new Error('Retention must be a whole number of months from 1 to 1200.');
+  }
+  return value;
+}
 
 /**
  * Read the saved policy; the initial migration inserts its only row.

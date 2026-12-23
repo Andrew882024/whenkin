@@ -3,7 +3,7 @@ import { useState } from 'react';
 import DeleteResponsePopover from './DeleteResponsePopover';
 import { Pencil, Trash2 } from 'lucide-react';
 import { zoneLabel } from '../../utils/time';
-import type { Candidate, MeetingEvent, ResponseData } from '../../../shared/types';
+import type { Candidate, MeetingEvent, ResponseData } from '../../utils/types';
 /**
  * Saved replies and callbacks for responder actions and shared-time
  * highlights.

@@ -1,8 +1,7 @@
 /** Validates the retention policy and performs administrator-requested cleanup. */
 import { createPrisma, type PrismaClient } from './db/client.js';
 import { pathToFileURL } from 'node:url';
-import { validateRetentionMonths } from '../shared/retention.js';
-import { retentionCutoff, retentionMonths } from './shared/retention.js';
+import { retentionCutoff, retentionMonths, validateRetentionMonths } from './shared/retention.js';
 
 /**
  * Parse --months and --dry-run without opening a database connection.

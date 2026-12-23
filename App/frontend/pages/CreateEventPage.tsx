@@ -9,7 +9,7 @@ import { deviceTimezone } from '../utils/time';
 import TimeRangePicker from '../components/TimeRangePicker';
 import Toast from '../components/Toast';
 import { useNotice } from '../utils/use-notice';
-import { EVENT_INPUT_LIMITS, isTimeRangeOrdered } from '../../shared/event-input';
+import { EVENT_INPUT_LIMITS, isTimeRangeOrdered } from '../utils/event-input';
 
 const scheduleErrors = {
   dates: 'Choose at least one date on the calendar.',

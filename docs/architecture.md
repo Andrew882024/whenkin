@@ -16,7 +16,9 @@ accessed only through Prisma.
   everyone-free calculation, retention, errors and the write limiter.
 - `App/backend/db`: creates the Prisma client. The generated client in `db/generated` is ignored by
   git and recreated by `pnpm install`.
-- `App/shared`: types and pure time/date rules used by both frontend and backend.
+- The frontend and backend share no code. Where both need the same type or rule (the event types,
+  page routes, the expired-event message), each side keeps its own copy, so a change to one must be
+  made in both.
 - `prisma/`: the schema and migrations.
 
 ## API

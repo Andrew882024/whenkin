@@ -1,7 +1,7 @@
 /** Selects the page for the current URL and sets its localized document title. */
 import { useLanguage } from './i18n/LanguageProvider';
 import { useEffect } from 'react';
-import { pageRoute } from '../shared/routes';
+import { pageRoute } from './utils/routes';
 import { ArrowRight } from 'lucide-react';
 import SiteLayout from './components/SiteLayout/SiteLayout';
 import LegalPage, { legalDocuments } from './pages/LegalPage';

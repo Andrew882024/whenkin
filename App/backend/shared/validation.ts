@@ -1,9 +1,25 @@
 /** Converts event input for storage and supplies shared API error helpers. */
 import { Temporal } from '@js-temporal/polyfill';
-import { localToUTC } from '../../shared/time.js';
-import type { CreateInput, TimeRange } from '../../shared/types.js';
-import { weekdayDate } from '../../shared/weekly.js';
-import { LAST_EVENT_DATE } from '../../shared/date-limits.js';
+import { localToUTC } from './time.js';
+import type { CreateInput, TimeRange } from './types.js';
+
+// Four-digit years keep stored dates compatible with the YYYY-MM-DD format.
+const LAST_EVENT_YEAR = 9999;
+// A weekday poll represents a typical week, not dated appointments. Its shared
+// wall-clock slots use a fixed Monday–Sunday coordinate system in PostgreSQL.
+// The UTC suffix is an encoding, not a claim that these are real UTC meetings.
+const WEEK_START = '2000-01-03';
+
+/**
+ * Map weekday numbers (Monday = 1) to dates in the fixed storage week.
+ * @returns A YYYY-MM-DD storage date; it does not identify an actual meeting date.
+ */
+function weekdayDate(day: number) {
+  return Temporal.PlainDate.from(WEEK_START)
+    .add({ days: day - 1 })
+    .toString();
+}
+
 /** Report a request error with an HTTP status and a message safe to display. */
 export class Problem extends Error {
   /** Keep the HTTP status alongside the safe validation message. */
@@ -69,7 +85,7 @@ function eventWindow(
     const end = localToUTC(date, input.endTime, clockZone);
     // The final local day can cross into year 10000 after timezone conversion.
     // Reject that boundary explicitly rather than passing unsupported ISO text to SQL.
-    if (Temporal.Instant.from(end).toZonedDateTimeISO('UTC').year > LAST_EVENT_DATE.year) {
+    if (Temporal.Instant.from(end).toZonedDateTimeISO('UTC').year > LAST_EVENT_YEAR) {
       throw new Problem(400, 'Choose times within the supported year range.');
     }
     return { start, end };

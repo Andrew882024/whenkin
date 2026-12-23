@@ -2,7 +2,7 @@
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { Temporal } from '@js-temporal/polyfill';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { FIRST_EVENT_DATE, LAST_EVENT_DATE } from '../../../shared/date-limits';
+import { FIRST_EVENT_DATE, LAST_EVENT_DATE } from '../../utils/date-limits';
 import CalendarYearInput from './CalendarYearInput';
 import { useMediaQuery } from '../../utils/use-media-query';
 

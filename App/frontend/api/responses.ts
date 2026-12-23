@@ -1,6 +1,6 @@
 /** Response writes and verification of a reply reported as already deleted. */
 import { api, ApiError } from './client';
-import type { MeetingEvent, ResponseData, TimeRange } from '../../shared/types';
+import type { MeetingEvent, ResponseData, TimeRange } from '../utils/types';
 
 /** The draft's saved-coordinate ranges and the revisions that protect the write. */
 type ResponsePayload = {

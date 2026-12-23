@@ -1,9 +1,10 @@
 import type { Prisma, PrismaClient } from '../db/client.js';
-import type { MeetingEvent, TimeRange } from '../../shared/types.js';
+import type { MeetingEvent, TimeRange } from './types.js';
 import { Problem, checkId } from './validation.js';
 import { commonGround } from './common-ground.js';
 import { retentionDeadline, retentionMonths } from './retention.js';
-import { EVENT_EXPIRED_MESSAGE } from '../../shared/event-limits.js';
+
+const EVENT_EXPIRED_MESSAGE = 'This event has expired.';
 
 /** An event as read by readEvent; its expiry is always present. */
 export type ActiveEvent = MeetingEvent & { expires_at: string; schedule_revision: number };

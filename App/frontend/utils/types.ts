@@ -1,0 +1,40 @@
+/** ISO timestamps with a timezone offset; start is included and end is excluded. */
+export type TimeRange = { start: string; end: string };
+/**
+ * One saved reply with its display name, timezone, revision, and available
+ * ranges.
+ */
+export type ResponseData = {
+  id: string;
+  name: string;
+  timezone: string;
+  /** Server version used to reject edits based on an older copy of this reply. */
+  revision: number;
+  ranges: TimeRange[];
+};
+/**
+ * Event data returned by the API, including its schedule, saved replies,
+ * and results.
+ */
+export type MeetingEvent = {
+  id: string;
+  title: string;
+  description: string;
+  organizer_name: string;
+  timezone: string;
+  schedule_mode?: 'dates' | 'weekdays';
+  /** Saved selection granularity; missing metadata belongs to the legacy 15-minute format. */
+  slot_minutes?: 15 | 30;
+  /** Times offered by the event, used by the frontend to build selectable slots. */
+  windows: TimeRange[];
+  responses: ResponseData[];
+  /** Version of the offered schedule, checked separately from reply revisions. */
+  schedule_revision?: number;
+  response_count?: number;
+  created_at?: string;
+  expires_at?: string;
+  /** Periods when every saved responder is available, calculated by the backend. */
+  candidates?: Candidate[];
+};
+/** A shared free-time range; available contains responder ids, not names. */
+export type Candidate = TimeRange & { available: string[] };

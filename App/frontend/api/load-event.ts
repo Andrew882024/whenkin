@@ -1,5 +1,5 @@
 import { api } from './client';
-import type { MeetingEvent } from '../../shared/types';
+import type { MeetingEvent } from '../utils/types';
 
 /**
  * Fetch the event, saved responses, and shared-time results by id.

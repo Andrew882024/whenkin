@@ -1,7 +1,7 @@
 /** Loads an event, refreshes visible pages, and observes link expiry. */
 import { useEffect } from 'react';
 import { ApiError } from '../api/client';
-import type { MeetingEvent } from '../../shared/types';
+import type { MeetingEvent } from './types';
 
 const EVENT_REFRESH_INTERVAL_MS = 10_000;
 const MAX_BROWSER_TIMEOUT_MS = 2_147_483_647;

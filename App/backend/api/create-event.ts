@@ -1,4 +1,4 @@
-import type { CreateInput } from '../../shared/types.js';
+import type { CreateInput } from '../shared/types.js';
 import { prepareEvent } from '../shared/validation.js';
 import { body } from '../shared/request.js';
 import type { RequestHandler, Request, Response } from 'express';

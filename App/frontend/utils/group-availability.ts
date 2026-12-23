@@ -1,5 +1,5 @@
 import { allSlots, SLOT } from './time';
-import type { ResponseData } from '../../shared/types';
+import type { ResponseData } from './types';
 
 /**
  * Count responders at each stored slot start, in milliseconds.
