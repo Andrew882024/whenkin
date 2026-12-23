@@ -5,7 +5,6 @@ import { CircleHelp, Menu, Plus, X } from 'lucide-react';
 import { BRAND } from '../brand';
 import LanguageSelector from './LanguageSelector';
 import { HeaderActionSlot, useHeaderActions } from './HeaderActions';
-import './site-header.css';
 
 /**
  * Responsive header component. Event sharing stays visible at every width;

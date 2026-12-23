@@ -1,5 +1,4 @@
 import { forwardRef, type HTMLAttributes } from 'react';
-import './popup-surface.css';
 
 /**
  * Reusable React surface component with shared popup styling and a forwarded ref.

@@ -5,7 +5,6 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { FIRST_EVENT_DATE, LAST_EVENT_DATE } from '../../shared/date-limits';
 import CalendarYearInput from './CalendarYearInput';
 import { useMediaQuery } from '../utils/use-media-query';
-import './calendar-controls.css';
 
 /** Visible month and validated navigation action supplied by the calendar. */
 type CalendarControlsProps = {

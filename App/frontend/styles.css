@@ -1,3 +1,416 @@
+/*
+ * All Whenkin styles. Sections keep the order the bundle used when they were
+ * separate files, so later rules still win where selectors overlap.
+ */
+
+/* ==== Site header ==== */
+.site-header .header-navigation,
+.header-secondary,
+.header-secondary-panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.site-header .header-navigation {
+  flex-wrap: nowrap;
+  flex: 0 0 auto;
+}
+.site-header .header-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.site-header .header-control:hover {
+  background: var(--soft);
+}
+.site-header .header-control:focus-visible,
+.site-header .header-control:has(select:focus-visible) {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+.site-header .header-control select {
+  width: auto;
+  min-width: 0;
+  max-width: 130px;
+  min-height: 0;
+  height: 100%;
+  padding: 0 22px 0 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: inherit;
+}
+.site-header .header-control select:focus-visible {
+  outline: none;
+}
+.site-header .header-control > svg {
+  width: 16px;
+  height: 16px;
+}
+.header-share-slot {
+  display: flex;
+}
+.header-secondary {
+  position: relative;
+}
+.site-header .header-menu-toggle {
+  display: none;
+}
+.header-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  color: var(--primary);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+.header-help:hover {
+  text-decoration: underline;
+}
+.header-menu-toggle:focus-visible,
+.header-help:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+@media (max-width: 999px) {
+  .site-header[data-event='true'] {
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+  .site-header[data-event='true'] .header-navigation {
+    gap: 8px;
+  }
+  .site-header .header-menu-toggle {
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+  .site-header[data-event='true'] .header-secondary-panel {
+    display: none;
+    position: absolute;
+    z-index: 40;
+    top: calc(100% + 10px);
+    right: 0;
+    width: min(19rem, calc(100vw - 3rem));
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 32px #163f3020;
+  }
+  .site-header[data-event='true'] .header-secondary-panel[data-open='true'] {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .site-header[data-event='true'] .header-secondary-panel > .header-control {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .site-header[data-event='true'] .header-secondary-panel .language-selector select {
+    width: 100%;
+    max-width: none;
+  }
+}
+@media (max-width: 699px) {
+  .site-header .header-navigation {
+    gap: 8px;
+  }
+  .header-help {
+    justify-content: center;
+    width: 36px;
+  }
+  .header-help span {
+    display: none;
+  }
+  .header-secondary-panel {
+    gap: 8px;
+  }
+}
+@media (max-width: 360px) {
+  .site-header .brand span {
+    display: none;
+  }
+}
+
+/* ==== Site footer ==== */
+/* Both event pages use this one footer layout and its responsive ordering. */
+.site-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  max-width: 1160px;
+  margin: auto;
+  border-top: 1px solid var(--line);
+  padding: 24px 20px 30px;
+  font-size: 10px;
+  color: #899586;
+}
+.site-footer .event-limits.footer-expiry {
+  grid-column: 1;
+  margin: 0;
+  padding: 0;
+  justify-content: flex-start;
+  font-size: 11px;
+  color: inherit;
+  line-height: 1.6;
+}
+.site-footer .footer-expiry svg {
+  display: none;
+}
+.footer-tagline {
+  grid-column: 1;
+}
+.site-footer nav {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+.footer-policy-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.site-footer nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--primary);
+}
+.footer-copyright {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.footer-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+@media (max-width: 699px) {
+  .site-footer {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 8px;
+    margin: 0 20px;
+    padding: 16px 0 20px;
+    text-align: center;
+  }
+  .site-footer .footer-expiry,
+  .footer-tagline,
+  .site-footer nav,
+  .footer-copyright {
+    grid-column: 1;
+    justify-self: center;
+  }
+  .site-footer .event-limits.footer-expiry {
+    justify-content: center;
+  }
+  .site-footer nav {
+    flex-direction: column;
+    gap: 0;
+  }
+  .footer-policy-links {
+    gap: 24px;
+  }
+}
+
+/* ==== Popup surface ==== */
+.popup-surface {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--teal);
+  border-radius: 12px;
+  box-shadow: 0 8px 28px #163f3b22;
+  color: var(--ink);
+}
+
+/* ==== Calendar month and year controls ==== */
+.calendar-month,
+.calendar-year {
+  min-width: 0;
+}
+.calendar-year {
+  position: relative;
+}
+.calendar-selects .calendar-month,
+.calendar-selects .calendar-year input {
+  min-width: 0;
+  padding: 10px 4px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+}
+.calendar-selects .calendar-month {
+  padding-inline: 4px 28px;
+  text-align-last: center;
+  cursor: pointer;
+}
+/* Native option alignment is applied where the browser's menu supports it. */
+.calendar-month option {
+  text-align: center;
+}
+.calendar-selects .calendar-month:focus {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+@media (max-width: 699px) {
+  .calendar-selects .calendar-month,
+  .calendar-selects .calendar-year input {
+    font-size: 16px;
+  }
+}
+
+/* ==== Availability grid toolbar ==== */
+/* Use the calendar's available width rather than the whole screen for wrapping. */
+.availability-section {
+  container-type: inline-size;
+}
+.grid-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.grid-edit-controls {
+  flex: 1 1 auto;
+}
+.grid-pager {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  align-items: center;
+}
+.grid-pager > div {
+  display: flex;
+}
+@container (max-width: 34rem) {
+  .grid-tools .grid-pager {
+    flex-basis: 100%;
+  }
+}
+@container (max-width: 18rem) {
+  .grid-tools {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .grid-edit-controls {
+    grid-column: 1 / -1;
+  }
+  .grid-tools .grid-pager {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+/* ==== Modal dialogs ==== */
+/* Reset native geometry while retaining the shared popup border, color and shadow. */
+dialog.modal-surface {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: calc(100% - 48px);
+  max-width: calc(100% - 48px);
+  max-height: calc(100dvh - 48px);
+}
+.modal-surface::backdrop {
+  background: #0b292a66;
+}
+.modal-surface.share-modal {
+  max-width: 450px;
+  max-height: 90vh;
+}
+
+/* ==== Unavailable-event page ==== */
+.event-unavailable-page {
+  min-height: 65vh;
+  display: grid;
+  place-items: center;
+  padding: 56px 24px;
+}
+.event-unavailable-card {
+  width: min(100%, 530px);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 36px;
+  text-align: center;
+}
+.event-unavailable-card h1 {
+  font-size: 28px;
+  line-height: 1.35;
+  letter-spacing: -0.6px;
+  margin: 0 0 18px;
+  overflow-wrap: anywhere;
+}
+.event-unavailable-card p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.75;
+  margin: 0 0 16px;
+}
+.event-unavailable-card .button {
+  margin: 8px 0 24px;
+}
+.event-unavailable-card nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  font-size: 13px;
+  color: var(--primary);
+  line-height: 1.6;
+}
+@media (max-width: 699px) {
+  .event-unavailable-page {
+    padding: 32px 18px;
+  }
+  .event-unavailable-card {
+    padding: 28px 22px;
+  }
+  .event-unavailable-card h1 {
+    font-size: 24px;
+  }
+}
+
+/* ==== Base styles, pages and components ==== */
 :root {
   font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
   color: #163f3b;

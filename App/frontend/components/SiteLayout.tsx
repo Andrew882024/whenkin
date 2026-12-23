@@ -6,7 +6,6 @@ import { BRAND } from '../brand';
 import { LEGAL } from '../content/legal';
 import EventLimits from './EventLimits';
 import RetentionPolicyProvider from './RetentionPolicyProvider';
-import './site-layout.css';
 
 /**
  * Shared page-layout component with navigation, policy links, and retention

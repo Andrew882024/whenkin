@@ -1,7 +1,6 @@
 /** Presents grid view, day navigation, and heatmap controls. */
 import { useLanguage } from '../i18n/LanguageProvider';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import './availability-grid-tools.css';
 
 /** Current date-page boundaries and the action that changes the page index. */
 type GridPaging = {

@@ -1,5 +1,4 @@
 import { useLanguage } from '../i18n/LanguageProvider';
-import './event-unavailable.css';
 import EventLimits from '../components/EventLimits';
 
 /**
