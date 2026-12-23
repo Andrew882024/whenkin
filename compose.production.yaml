@@ -16,7 +16,7 @@ services:
       - caddy-data:/data
       - caddy-config:/config
     depends_on:
-      app:
+      web:
         condition: service_healthy
     restart: unless-stopped
 

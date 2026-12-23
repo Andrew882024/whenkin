@@ -25,7 +25,7 @@ export type AppOptions = { publicOrigin?: string; trustProxy?: boolean; rateLimi
  * the origin check. If a malicious request disguises itself by tempering the origin header,
  * the app might not be able to distinguish it from a legitimate request.
  * @param options - Public origin, proxy trust, and per-process write-limit settings.
- * @returns An Express application; listening and static-file serving happen separately.
+ * @returns An Express application that answers only API requests; the caller listens.
  */
 export function createApp(prisma: PrismaClient, options: AppOptions = {}) {
   const app = express();
@@ -40,9 +40,7 @@ export function createApp(prisma: PrismaClient, options: AppOptions = {}) {
       res.setHeader('Referrer-Policy', 'no-referrer');
       res.setHeader('X-Frame-Options', 'DENY');
       res.setHeader('Content-Security-Policy', CONTENT_SECURITY_POLICY);
-      if (!req.path.startsWith('/assets/')) {
-        res.setHeader('Cache-Control', 'no-store');
-      }
+      res.setHeader('Cache-Control', 'no-store');
       // Require the allowed Origin on every request except GET and HEAD.
       if (req.method !== 'GET' && req.method !== 'HEAD') {
         const origin = req.get('Origin');
@@ -66,8 +64,8 @@ export function createApp(prisma: PrismaClient, options: AppOptions = {}) {
   app.put('/api/events/:id/responses/:responseId', saveResponse(prisma));
   app.delete('/api/events/:id/responses/:responseId', deleteResponse(prisma));
   app.all(
-    /^\/api(?:\/|$)/,
-    /* Return a JSON 404 for an unrecognized API action. */
+    /.*/,
+    /* Return a JSON 404 for any other path; this server has no pages. */
     (_req, res) => res.status(404).json({ error: 'This action could not be found.' }),
   );
   app.use(errorHandler);

@@ -14,9 +14,9 @@ creation by default.
 docker compose up --build
 ```
 
-Open <http://localhost:3000>. Compose starts PostgreSQL, applies the migrations, then starts the
-app. `docker compose down` stops it and keeps the database volume; `docker compose down -v` also
-deletes the database.
+Open <http://localhost:3000>. Compose starts PostgreSQL, applies the migrations, then starts the API
+(`app`) and the frontend (`web`). `docker compose down` stops it and keeps the database volume;
+`docker compose down -v` also deletes the database.
 
 ## Develop locally
 
@@ -34,15 +34,15 @@ pnpm skips `prisma generate` when nothing needs installing, so after pulling a s
 
 ## Commands
 
-| Command                             | What it does                              |
-| ----------------------------------- | ----------------------------------------- |
-| `pnpm dev`                          | Frontend and API with live reload         |
-| `pnpm check`                        | TypeScript check                          |
-| `pnpm lint`                         | ESLint                                    |
-| `pnpm format` / `pnpm format:check` | Format source / check formatting          |
-| `pnpm check:lines`                  | Enforce the 100-character line limit      |
-| `pnpm build` / `pnpm start`         | Build, then run the built server on :3000 |
-| `pnpm db:migrate`                   | Apply pending Prisma migrations           |
+| Command                             | What it does                           |
+| ----------------------------------- | -------------------------------------- |
+| `pnpm dev`                          | Frontend and API with live reload      |
+| `pnpm check`                        | TypeScript check                       |
+| `pnpm lint`                         | ESLint                                 |
+| `pnpm format` / `pnpm format:check` | Format source / check formatting       |
+| `pnpm check:lines`                  | Enforce the 100-character line limit   |
+| `pnpm build` / `pnpm start`         | Build, then run the built API on :3000 |
+| `pnpm db:migrate`                   | Apply pending Prisma migrations        |
 
 To change the database schema, edit `App/backend/db/schema.prisma` and run
 `pnpm db:migrate:dev --name <change>`. Never edit a migration that was already applied.
@@ -54,7 +54,8 @@ To change the database schema, edit `App/backend/db/schema.prisma` and run
 - `PUBLIC_ORIGIN`: public site origin, used to check where writes come from. Leave unset in
   development.
 - `TRUST_PROXY`: set `true` only behind a proxy that overwrites forwarded headers.
-- `DB_PASSWORD`, `DB_PORT`, `APP_PORT`: Compose database password and host ports.
+- `DB_PASSWORD`, `DB_PORT`, `APP_PORT`: Compose database password and host ports (`APP_PORT` is the
+  site, served by the `web` container).
 - `DOMAIN`: domain for the optional Caddy HTTPS proxy.
 
 Compose builds its own `DATABASE_URL` from `DB_PASSWORD`, so a password containing `@`, `:` or `/`
@@ -67,7 +68,7 @@ App/
   frontend/   React pages, components, browser API calls, hooks and translations
   backend/    Express server: api/ has one file per endpoint, db/ the database schema,
               migrations and Prisma client
-infra/        Dockerfile, Caddyfile and build/format scripts
+infra/        Dockerfile, nginx/ (frontend server), Caddyfile and build/format scripts
 ```
 
 See [architecture](docs/architecture.md) for how the pieces fit together and

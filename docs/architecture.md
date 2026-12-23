@@ -1,8 +1,11 @@
 # Architecture
 
-One Node.js process serves both the React frontend and the Express API from the same origin. In
-development, Vite serves the frontend and proxies `/api` to the API. Data lives in PostgreSQL and is
-accessed only through Prisma.
+The backend is an Express API that answers only `/api` requests with JSON; it serves no pages. In
+Docker, the `web` container (Nginx, `infra/nginx/`) sends the built frontend files and forwards
+`/api` to the `app` container, so both share one origin. Nginx keeps a copy of the page URLs from
+`App/frontend/utils/routes.ts` to answer unknown pages with 404, and of the API's security headers;
+change them together. In development, Vite serves the frontend and proxies `/api` to the API. Data
+lives in PostgreSQL and is accessed only through Prisma.
 
 ## Folders
 

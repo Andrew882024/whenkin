@@ -5,6 +5,7 @@ x-app: &app-image
   build:
     context: .
     dockerfile: infra/Dockerfile
+    target: runtime
   environment: &database-env
     # A DB_PASSWORD containing URL characters such as @ : / must be percent-encoded here.
     DATABASE_URL: postgresql://whenkin:${DB_PASSWORD:-whenkin_local_only}@db:5432/whenkin
@@ -45,11 +46,23 @@ services:
     environment:
       <<: *database-env
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
-    ports:
-      - "127.0.0.1:${APP_PORT:-3000}:3000"
     depends_on:
       migrate:
         condition: service_completed_successfully
+    restart: unless-stopped
+
+  # The frontend container; the only one reachable from the host. It forwards /api to app.
+  web:
+    image: whenkin-web:local
+    build:
+      context: .
+      dockerfile: infra/Dockerfile
+      target: web
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:8080"
+    depends_on:
+      app:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:

@@ -1,7 +1,8 @@
 # Deployment
 
-Whenkin runs on a server with Docker Compose. The base `compose.yaml` publishes the app and database
-only on `127.0.0.1`.
+Whenkin runs on a server with Docker Compose. The `web` container sends the website and forwards
+`/api` to the `app` container, which only answers API requests. The base `compose.yaml` publishes
+`web` (port `APP_PORT`, default 3000) and the database only on `127.0.0.1`; `app` has no host port.
 
 ## First start
 
@@ -36,7 +37,7 @@ Back up the database first, check out the new commit, then:
 ```sh
 docker compose build
 docker compose run --rm migrate
-docker compose up -d app
+docker compose up -d app web
 ```
 
 `migrate` runs `prisma migrate deploy`, which applies only migrations the database has not seen yet.

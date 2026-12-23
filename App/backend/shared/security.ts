@@ -1,4 +1,4 @@
-/** Response policy shared by the Express API and its current hosting adapter. */
+/** Content Security Policy sent with every API response. */
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self'",

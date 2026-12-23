@@ -1,8 +1,8 @@
 import { createPrisma } from './db/client.js';
-import { createWebApp } from './web.js';
+import { createApp } from './app.js';
 
 const prisma = createPrisma();
-const app = createWebApp(prisma, {
+const app = createApp(prisma, {
   publicOrigin: process.env.PUBLIC_ORIGIN,
   trustProxy: process.env.TRUST_PROXY === 'true',
 });
