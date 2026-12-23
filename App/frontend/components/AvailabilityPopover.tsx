@@ -1,7 +1,7 @@
 import { useLanguage } from '../i18n/LanguageProvider';
 import { useEffect, useRef } from 'react';
-import AnchoredPanel from './AnchoredPanel';
-import SlotDetails, { type SlotInspection } from './SlotDetails';
+import AnchoredPanel from './shared/AnchoredPanel';
+import SlotDetails, { type SlotInspection } from './shared/SlotDetails';
 import type { MeetingEvent } from '../../shared/types';
 
 /**

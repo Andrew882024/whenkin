@@ -1,10 +1,10 @@
 /** Renders one time block, including selection, shared highlights, and inspection. */
-import { useLanguage } from '../i18n/LanguageProvider';
-import { slotDuration, formatDay, formatTime, zoneLabel, type GridCell } from '../utils/time';
-import { availabilityColor } from '../utils/group-availability';
-import { paintSelection } from '../utils/selection';
-import type { MeetingEvent } from '../../shared/types';
-import type { SlotInspection } from './SlotDetails';
+import { useLanguage } from '../../i18n/LanguageProvider';
+import { slotDuration, formatDay, formatTime, zoneLabel, type GridCell } from '../../utils/time';
+import { availabilityColor } from '../../utils/group-availability';
+import { paintSelection } from '../../utils/selection';
+import type { MeetingEvent } from '../../../shared/types';
+import type { SlotInspection } from '../shared/SlotDetails';
 
 /**
  * Shared calendar data and callbacks passed from the grid to each time

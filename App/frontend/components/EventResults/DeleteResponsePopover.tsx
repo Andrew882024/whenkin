@@ -1,6 +1,6 @@
-import { useLanguage } from '../i18n/LanguageProvider';
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useState } from 'react';
-import AnchoredPanel from './AnchoredPanel';
+import AnchoredPanel from '../shared/AnchoredPanel';
 
 /**
  * Anchored confirmation component for deleting a saved response.

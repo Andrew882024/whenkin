@@ -1,8 +1,8 @@
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { useId } from 'react';
 import { Link2, X } from 'lucide-react';
-import ModalSurface from '../ModalSurface';
-import CopyLinkControl from '../CopyLinkControl';
+import ModalSurface from './ModalSurface';
+import CopyLinkControl from './CopyLinkControl';
 
 /** Shareable URL, copy feedback, and actions supplied by the event page. */
 type Props = {

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { api } from '../api/client';
-import { parseRetentionPolicy, type RetentionPolicy } from '../../shared/retention.js';
+import { api } from '../../api/client';
+import { parseRetentionPolicy, type RetentionPolicy } from '../../../shared/retention.js';
 
 const RetentionContext = createContext<Readonly<RetentionPolicy> | null>(null);
 

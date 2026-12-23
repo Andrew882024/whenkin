@@ -4,7 +4,7 @@ import { noticePosition, visibleViewport } from '../utils/anchored-panel-positio
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { X } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import PopupSurface from './PopupSurface';
+import PopupSurface from './shared/PopupSurface';
 
 /** Text, anchor, and dismissal action for a temporary field reminder. */
 type Props = { message: string; anchor: HTMLElement | null; onDismiss: () => void };

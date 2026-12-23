@@ -2,7 +2,7 @@
 import { useLanguage } from '../i18n/LanguageProvider';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Info, LoaderCircle, Plus, RefreshCw } from 'lucide-react';
-import SchedulePicker from '../components/SchedulePicker';
+import SchedulePicker from '../components/SchedulePicker/SchedulePicker';
 import TimezonePicker from '../components/TimezonePicker';
 import { api } from '../api/client';
 import { deviceTimezone } from '../utils/time';

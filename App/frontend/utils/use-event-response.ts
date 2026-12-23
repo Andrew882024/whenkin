@@ -5,7 +5,7 @@ import { ApiError } from '../api/client';
 import { saveEventResponse, removeEventResponse } from '../api/responses';
 import { allSlots, deviceTimezone, slotsToRanges, slotDuration } from './time';
 import type { MeetingEvent, ResponseData } from '../../shared/types';
-import type { SlotInspection } from '../components/SlotDetails';
+import type { SlotInspection } from '../components/shared/SlotDetails';
 import { EVENT_EXPIRED_MESSAGE } from '../../shared/event-limits';
 import { useNotice } from './use-notice';
 import { useEventSync } from './use-event-sync';

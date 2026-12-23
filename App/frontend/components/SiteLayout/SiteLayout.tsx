@@ -1,11 +1,11 @@
-import { useLanguage } from '../i18n/LanguageProvider';
+import { useLanguage } from '../../i18n/LanguageProvider';
 import type { ReactNode } from 'react';
 import SiteHeader from './SiteHeader';
-import { HeaderActionsProvider } from './HeaderActions';
-import { BRAND } from '../brand';
-import { LEGAL } from '../content/legal';
-import EventLimits from './EventLimits';
-import RetentionPolicyProvider from './RetentionPolicyProvider';
+import { HeaderActionsProvider } from '../HeaderActions';
+import { BRAND } from '../../brand';
+import { LEGAL } from '../../content/legal';
+import EventLimits from '../EventLimits';
+import RetentionPolicyProvider from '../shared/RetentionPolicyProvider';
 
 /**
  * Shared page-layout component with navigation, policy links, and retention

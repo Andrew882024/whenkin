@@ -1,7 +1,7 @@
 /** Renders date headings and time blocks inside the grid's scrolling surface. */
-import { useLanguage } from '../i18n/LanguageProvider';
+import { useLanguage } from '../../i18n/LanguageProvider';
 import type { CSSProperties, PointerEventHandler, RefObject } from 'react';
-import { type GridCell, type gridModel } from '../utils/time';
+import { type GridCell, type gridModel } from '../../utils/time';
 import AvailabilityCell, { type AvailabilityCellContext } from './AvailabilityCell';
 
 /** Prepared rows and slot mappings; interaction state stays in AvailabilityGrid. */

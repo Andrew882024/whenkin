@@ -1,9 +1,9 @@
 /** Edits a calendar year as a number rather than searching predefined choices. */
-import { useLanguage } from '../i18n/LanguageProvider';
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useRef, useState } from 'react';
-import { FIRST_EVENT_DATE, LAST_EVENT_DATE, parseEventYear } from '../../shared/date-limits';
-import { useNotice } from '../utils/use-notice';
-import Toast from './Toast';
+import { FIRST_EVENT_DATE, LAST_EVENT_DATE, parseEventYear } from '../../../shared/date-limits';
+import { useNotice } from '../../utils/use-notice';
+import Toast from '../Toast';
 
 /** Saved year and the parent-owned action for moving the calendar. */
 type Props = { value: number; onChange: (year: number) => void };

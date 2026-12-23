@@ -1,17 +1,17 @@
-import { useLanguage } from '../i18n/LanguageProvider';
-import { useMediaQuery } from '../utils/use-media-query';
+import { useLanguage } from '../../i18n/LanguageProvider';
+import { useMediaQuery } from '../../utils/use-media-query';
 /** Displays personal/group time slots and handles pointer selection. */
 import type { AvailabilityCellContext } from './AvailabilityCell';
 import AvailabilityGridTools from './AvailabilityGridTools';
 import AvailabilityGridBody from './AvailabilityGridBody';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { gridModel, GRID_ROW_MINUTES, slotDuration } from '../utils/time';
-import type { MeetingEvent, TimeRange } from '../../shared/types';
-import { clearsSelection, paintSelection } from '../utils/selection';
-import { groupAvailability } from '../utils/group-availability';
-import { scrollGrid } from '../utils/grid-scroll';
-import type { SlotInspection } from './SlotDetails';
-import { projectWeekly } from '../../shared/weekly';
+import { gridModel, GRID_ROW_MINUTES, slotDuration } from '../../utils/time';
+import type { MeetingEvent, TimeRange } from '../../../shared/types';
+import { clearsSelection, paintSelection } from '../../utils/selection';
+import { groupAvailability } from '../../utils/group-availability';
+import { scrollGrid } from '../../utils/grid-scroll';
+import type { SlotInspection } from '../shared/SlotDetails';
+import { projectWeekly } from '../../../shared/weekly';
 
 const MOBILE_BREAKPOINT_PX = 700;
 

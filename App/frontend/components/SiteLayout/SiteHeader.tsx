@@ -1,10 +1,10 @@
 /** Shared navigation with visible event sharing and responsive secondary actions. */
-import { useLanguage } from '../i18n/LanguageProvider';
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useEffect, useId } from 'react';
 import { CircleHelp, Menu, Plus, X } from 'lucide-react';
-import { BRAND } from '../brand';
+import { BRAND } from '../../brand';
 import LanguageSelector from './LanguageSelector';
-import { HeaderActionSlot, useHeaderActions } from './HeaderActions';
+import { HeaderActionSlot, useHeaderActions } from '../HeaderActions';
 
 /**
  * Responsive header component. Event sharing stays visible at every width;

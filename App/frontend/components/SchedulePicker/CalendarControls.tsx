@@ -1,10 +1,10 @@
 /** Renders native month selection, numeric year input, and calendar navigation. */
-import { useLanguage } from '../i18n/LanguageProvider';
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { Temporal } from '@js-temporal/polyfill';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { FIRST_EVENT_DATE, LAST_EVENT_DATE } from '../../shared/date-limits';
+import { FIRST_EVENT_DATE, LAST_EVENT_DATE } from '../../../shared/date-limits';
 import CalendarYearInput from './CalendarYearInput';
-import { useMediaQuery } from '../utils/use-media-query';
+import { useMediaQuery } from '../../utils/use-media-query';
 
 /** Visible month and validated navigation action supplied by the calendar. */
 type CalendarControlsProps = {

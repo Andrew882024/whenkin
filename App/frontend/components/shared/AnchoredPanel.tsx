@@ -1,4 +1,4 @@
-import { observeOverlayLayout } from '../utils/observe-overlay-layout';
+import { observeOverlayLayout } from '../../utils/observe-overlay-layout';
 import {
   useEffect,
   useLayoutEffect,
@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { anchoredPanelPosition, visibleViewport } from '../utils/anchored-panel-position';
+import { anchoredPanelPosition, visibleViewport } from '../../utils/anchored-panel-position';
 import PopupSurface from './PopupSurface';
 
 /** Trigger, content, and close behavior for a small anchored popup. */

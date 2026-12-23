@@ -1,9 +1,9 @@
 /** Selects event dates and coordinates month/year navigation. */
-import { useLanguage } from '../i18n/LanguageProvider';
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useState } from 'react';
 import { Temporal } from '@js-temporal/polyfill';
-import { FIRST_EVENT_DATE, LAST_EVENT_DATE, isEventDateAllowed } from '../../shared/date-limits';
-import { EVENT_INPUT_LIMITS } from '../../shared/event-input';
+import { FIRST_EVENT_DATE, LAST_EVENT_DATE, isEventDateAllowed } from '../../../shared/date-limits';
+import { EVENT_INPUT_LIMITS } from '../../../shared/event-input';
 import CalendarControls from './CalendarControls';
 import DayButton from './DayButton';
 

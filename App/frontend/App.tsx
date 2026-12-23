@@ -3,7 +3,7 @@ import { useLanguage } from './i18n/LanguageProvider';
 import { useEffect } from 'react';
 import { pageRoute } from '../shared/routes';
 import { ArrowRight } from 'lucide-react';
-import SiteLayout from './components/SiteLayout';
+import SiteLayout from './components/SiteLayout/SiteLayout';
 import LegalPage from './pages/LegalPage';
 import CreateEventPage from './pages/CreateEventPage';
 import EventPage from './pages/EventPage';

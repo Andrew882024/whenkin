@@ -8,6 +8,9 @@ accessed only through Prisma.
 
 - `App/frontend`: `pages/` are URL-level screens, `components/` their parts, `api/` the browser's
   HTTP calls, `utils/` hooks and display helpers, `i18n/` translations.
+- `App/frontend/components`: each component a page uses directly is a file there. If it has its own
+  sub-components, it becomes a folder of the same name (`AvailabilityGrid/AvailabilityGrid.tsx`)
+  holding them, one level deep. Sub-components used by several of these go in `shared/`.
 - `App/backend/api`: one file per endpoint, including its queries.
 - `App/backend/shared`: backend code used by several endpoints: validation, event loading,
   everyone-free calculation, retention, errors and the write limiter.

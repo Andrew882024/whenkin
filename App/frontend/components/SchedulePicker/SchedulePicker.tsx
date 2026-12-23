@@ -1,4 +1,4 @@
-import { useLanguage } from '../i18n/LanguageProvider';
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { CalendarDays, Repeat2 } from 'lucide-react';
 import Calendar from './Calendar';
 import DayButton from './DayButton';

@@ -1,6 +1,6 @@
 import { useLanguage } from '../i18n/LanguageProvider';
 import { CalendarClock } from 'lucide-react';
-import { useRetentionPolicy } from './RetentionPolicyProvider';
+import { useRetentionPolicy } from './shared/RetentionPolicyProvider';
 import { retentionDuration } from '../utils/retention-label';
 import type { RetentionPolicy } from '../../shared/retention.js';
 

@@ -1,5 +1,5 @@
 /** Presents grid view, day navigation, and heatmap controls. */
-import { useLanguage } from '../i18n/LanguageProvider';
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 /** Current date-page boundaries and the action that changes the page index. */

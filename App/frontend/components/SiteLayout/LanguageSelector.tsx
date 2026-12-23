@@ -1,4 +1,4 @@
-import { useLanguage, type Language } from '../i18n/LanguageProvider';
+import { useLanguage, type Language } from '../../i18n/LanguageProvider';
 import { Languages } from 'lucide-react';
 
 /**
