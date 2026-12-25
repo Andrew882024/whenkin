@@ -68,7 +68,7 @@ App/
   frontend/   React pages, components, browser API calls, hooks and translations
   backend/    Express server: api/ has one file per endpoint, db/ the database schema,
               migrations and Prisma client
-infra/        Dockerfile, nginx/ (frontend server) and build/format scripts
+infra/        Dockerfile, nginx/ (frontend server) and format scripts
 ```
 
 See [architecture](docs/architecture.md) for how the pieces fit together and

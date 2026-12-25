@@ -13,7 +13,7 @@
     "dev": "node --env-file-if-exists=.env App/backend/tools/dev.js",
     "dev:api": "node --env-file-if-exists=.env --import tsx --watch App/backend/server.ts",
     "dev:web": "vite --host 127.0.0.1",
-    "build": "node infra/build.js",
+    "build": "vite build && tsc -p App/backend/tsconfig.json",
     "start": "node --env-file-if-exists=.env dist/node/backend/server.js",
     "check": "tsc --noEmit",
     "lint": "eslint App *.ts",
