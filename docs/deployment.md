@@ -6,38 +6,27 @@ Whenkin runs on a server with Docker Compose. The `web` container sends the webs
 
 ## First start
 
-Create an ignored `.env` file on the server with a strong `DB_PASSWORD`.
-
-**If nothing else on the server uses ports 80 and 443**, add `DOMAIN` (for example
-`whenkin.example.org`) to `.env` and start the app together with the included Caddy proxy. Caddy
-gets the HTTPS certificate automatically, and the override sets `PUBLIC_ORIGIN` and `TRUST_PROXY`
-from it:
+Create an ignored `.env` file on the server with a strong `DB_PASSWORD` and the public `DOMAIN` (for
+example `whenkin.example.org`). Point the server's reverse proxy, which handles HTTPS, at
+`127.0.0.1:3000` (or another `APP_PORT`), then start the stack with the production override:
 
 ```sh
 docker compose -f compose.yaml -f compose.production.yaml up --build -d
 ```
 
-**If the server already has a reverse proxy**, set `PUBLIC_ORIGIN` to the public URL (for example
-`https://whenkin.example.org`), start only the base stack, and point the proxy at `127.0.0.1:3000`
-(or another `APP_PORT`):
-
-```sh
-docker compose up --build -d
-```
-
-The base `compose.yaml` does not pass `TRUST_PROXY` to the app, so behind your own proxy every
-visitor looks like the proxy's address and all of them share one write limit (30 per minute). To
-avoid that, pass `TRUST_PROXY: "true"` to the `app` service, but only if the proxy overwrites the
-`X-Forwarded-*` headers.
+The override sets `PUBLIC_ORIGIN` from `DOMAIN` and turns on `TRUST_PROXY`, so the app tells
+visitors apart by their forwarded address instead of giving everyone the proxy's one write limit (30
+per minute). That is only safe if the proxy overwrites the `X-Forwarded-*` headers rather than
+passing on what the visitor sent.
 
 ## Updating
 
 Back up the database first, check out the new commit, then:
 
 ```sh
-docker compose build
-docker compose run --rm migrate
-docker compose up -d app web
+docker compose -f compose.yaml -f compose.production.yaml build
+docker compose -f compose.yaml -f compose.production.yaml run --rm migrate
+docker compose -f compose.yaml -f compose.production.yaml up -d app web
 ```
 
 `migrate` runs `prisma migrate deploy`, which applies only migrations the database has not seen yet.

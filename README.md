@@ -56,7 +56,7 @@ To change the database schema, edit `App/backend/db/schema.prisma` and run
 - `TRUST_PROXY`: set `true` only behind a proxy that overwrites forwarded headers.
 - `DB_PASSWORD`, `DB_PORT`, `APP_PORT`: Compose database password and host ports (`APP_PORT` is the
   site, served by the `web` container).
-- `DOMAIN`: domain for the optional Caddy HTTPS proxy.
+- `DOMAIN`: public domain, used by `compose.production.yaml` to set `PUBLIC_ORIGIN`.
 
 Compose builds its own `DATABASE_URL` from `DB_PASSWORD`, so a password containing `@`, `:` or `/`
 must be percent-encoded.
@@ -68,7 +68,7 @@ App/
   frontend/   React pages, components, browser API calls, hooks and translations
   backend/    Express server: api/ has one file per endpoint, db/ the database schema,
               migrations and Prisma client
-infra/        Dockerfile, nginx/ (frontend server), Caddyfile and build/format scripts
+infra/        Dockerfile, nginx/ (frontend server) and build/format scripts
 ```
 
 See [architecture](docs/architecture.md) for how the pieces fit together and
