@@ -1,12 +1,17 @@
 # How Whenkin works
 
-Whenkin is a database plus the decisions that change it. This page shows both: every table and what
-it is for, then one graph of everything a person can do and where each path ends. A path ends either
-in a **change to the database** (green) or in **nothing changed** (red), with what the person sees.
+Whenkin is a database plus the decisions that change it. This page shows both:
+
+1. **The database:** every table and what it is for.
+2. **Everything a person can do:** one graph of every path, from a click to where it ends. A path
+   ends either in a **change to the database** (green) or in **nothing changed** (red), with what
+   the person sees.
+3. **The boxes:** the app split into 10 boxes, from the address a person types to the database. Each
+   box has an input, the decisions it makes, an output, and what it changes in the database.
+4. **Decisions and known problems.**
 
 It describes what the app does **today**, read from the code. Each ending has a label (`X1`, `DB1`,
-…); the test that proves it carries the same label. Section 3 lists what has been decided about odd
-behaviour, and the known problems.
+…); the test that proves it carries the same label.
 
 ## 1. The database
 
@@ -182,15 +187,246 @@ typed, and nothing is changed.
 
 These never change the database:
 
-- **Opening an event link** shows the event, its answers and the times when everyone is free. A link
-  to no event, for example one that was deleted, shows "This event could not be found." While open,
-  the page reloads the event every 10 seconds and whenever the window comes back into focus.
+- **Typing or clicking an address** picks a page (box 1). Only an event address asks the server for
+  anything.
+- **Opening an event link** shows the event, its answers and the times when everyone is free (boxes
+  3 and 8). A link to no event, for example one that was deleted, shows "This event could not be
+  found." While open, the page reloads the event every 10 seconds and whenever the window comes back
+  into focus.
 - **Edit &lt;name&gt;** loads that person's answer into the form. If the form has unsaved changes,
   it refuses: "Save your changes before switching responses."
 - **The time zone and language pickers, Share Event and the group view** only change what this
   browser shows.
 
-## 3. Decisions and known problems
+## 3. The boxes
+
+A person is on one side, the database on the other. Every request passes through these boxes; each
+one only talks to its neighbours.
+
+```mermaid
+flowchart LR
+  classDef browser fill:#e3ecff,stroke:#3557c4,color:#000
+  classDef server fill:#fff4d6,stroke:#b7791f,color:#000
+  classDef db fill:#d8f5d8,stroke:#2e7d32,color:#000
+
+  person(["Person"]) -- "types or clicks an address" --> B1["1 · Address → page"]:::browser
+  B1 -- "/" --> B2["2 · Create page"]:::browser
+  B1 -- "/e/&lt;id&gt;" --> B3["3 · Event page"]:::browser
+  B1 -- "/how-it-works, /terms, /privacy" --> B4["4 · Info pages"]:::browser
+  B2 -- "create" --> B5["5 · Request sender"]:::browser
+  B3 -- "read, save, delete" --> B5
+  B5 -- "/api/…" --> B6["6 · Server gate"]:::server
+  B6 -- "create" --> B7["7 · Create event"]:::server
+  B6 -- "read" --> B8["8 · Read event"]:::server
+  B6 -- "save" --> B9["9 · Save answer"]:::server
+  B6 -- "delete" --> B10["10 · Delete answer"]:::server
+  B7 -- "writes events, event_windows" --> DB[("Database")]:::db
+  B8 -- "reads all four tables" --> DB
+  B9 -- "writes responses, availability" --> DB
+  B10 -- "deletes from responses, availability" --> DB
+```
+
+Boxes 1–5 run in the browser; boxes 6–10 run on the server. Nginx, in front of the server, decides
+which addresses reach the app at all (part of box 1) and forwards `/api/…` to box 6.
+
+### Box 1 · Address → page
+
+Code: `infra/nginx/site.conf`, `App/frontend/utils/routes.ts`, `App/frontend/App.tsx`
+
+- **In:** the address a person types or clicks.
+- **Decides:**
+  1. Nginx, on the server: `/`, `/how-it-works`, `/terms`, `/privacy` and `/e/<id>` (with `<id>`
+     shaped like a UUID, in any letter case; a trailing `/` is fine) get the app with status 200.
+     `/api/…` is forwarded to box 6. A built file under `/assets/` or an icon is sent as it is; a
+     missing built file gets an empty 404. Any other address gets the app with status 404.
+  2. In the browser, the same rules pick the page: `/` → box 2, `/e/<id>` → box 3, `/how-it-works`,
+     `/terms`, `/privacy` → box 4. Anything else, including `/e/` followed by something that is not
+     a UUID, shows "That Page Is a Little Off-Grid." with a Create an Event button, without asking
+     the server.
+- **Out:** one page on screen, and the browser tab's title. Pages start in English; the language
+  picker switches to Chinese, but the choice is forgotten on reload.
+- **Database:** nothing.
+
+### Box 2 · Create page
+
+Code: `App/frontend/pages/CreateEventPage.tsx` and the pickers it uses
+
+- **In:** the event name, an optional note, calendar days or days of the week, From and Until, and
+  the time zone; then a click on Create Event & Get a Link, or Enter in the name field.
+- **Already ruled out by the form:** a name over 100 characters, a note over 1000, a day before
+  today, more than 31 days, hours not on the half hour.
+- **Decides:**
+  1. Name empty or only spaces → X1.
+  2. No day picked → X2.
+  3. End not after start → X3.
+  4. Otherwise it sends the event to box 5 and shows "Creating your event…" with Create disabled.
+- **Out:** the request `POST /api/events` with
+  `{ title, description, timezone, schedule_mode, dates, weekdays, startTime, endTime }`. If it is
+  accepted, the browser opens `/e/<new id>`. Otherwise the page shows the message from box 5 and
+  Create works again; the form is kept.
+- **Database:** nothing directly; box 7 does the writing (DB1).
+
+### Box 3 · Event page
+
+Code: `App/frontend/pages/EventPage.tsx`, `App/frontend/utils/use-event-response.ts`,
+`App/frontend/utils/use-event-sync.ts`, and the grid, responder list and share dialog
+
+- **In:** the event id from the address; then the person's typing and clicking: their name, marking
+  blocks (click or drag), Save Availability, Edit &lt;name&gt;, Delete &lt;name&gt;, the time zone
+  picker, Your Availability / Group Availability, hovering a group block, Highlight Everyone's Free
+  Times, and Share Event.
+- **Decides:**
+  1. **Opening:** asks box 8 for the event and shows "Finding your shared time…". No such event →
+     the "This event could not be found." page (X12). Any other failure → "We Couldn't Open That
+     Event." with the message and a Back to Home button. Otherwise the event is shown.
+  2. **While open:** asks box 8 again every 10 seconds and whenever the tab comes back into view.
+     Unsaved marks in the form are kept. If the event is gone → the not-found page. Other failures
+     are ignored until the next try.
+  3. **Marking blocks** without a name → X4.
+  4. **Save Availability** works only with a name, a change since the last save and no unresolved
+     conflict (X5). The first save creates a new answer; later saves change it, sending the version
+     the page last saw. After a save the page reads the event again. If someone else changed the
+     answer in between (X17), saving stays blocked until the person is picked again.
+  5. **Edit &lt;name&gt;:** unsaved changes → "Save your changes before switching responses."
+     Otherwise it reads the event again and loads that answer into the form.
+  6. **Delete &lt;name&gt;:** asks for confirmation (Cancel → X6), then sends the delete with the
+     version shown. If the server says the answer is not there, the page reads the event again; if
+     the answer is gone, it is shown as deleted (X13). If it changed (X17), the page shows the
+     message and reads the event again.
+  7. **The time zone picker** only changes how times are shown. A new answer is saved with the zone
+     shown; a changed answer keeps the zone it was first saved with.
+  8. **Share Event** shows the page's own address; Copy Event Link copies exactly that.
+  9. **The group view and highlights** only show what box 8 calculated.
+- **Out:** requests to box 5: read the event; save an answer with
+  `{ name, timezone, ranges, revision, schedule_revision }`, where `ranges` are the marked blocks as
+  UTC `{ start, end }` with touching blocks merged; delete an answer with
+  `{ revision, schedule_revision }`. On screen: the grid, the responders and the shared times.
+- **Database:** nothing directly; boxes 9 and 10 do the writing (DB2–DB4).
+
+### Box 4 · Info pages
+
+Code: `App/frontend/pages/HowItWorksPage.tsx`, `App/frontend/pages/LegalPage.tsx`
+
+- **In:** the address `/how-it-works`, `/terms` or `/privacy`.
+- **Decides:** nothing. The text is part of the page, in English and Chinese.
+- **Out:** the page. Terms and Privacy have a contents list and a link to the other one; the contact
+  email is a mail link.
+- **Database:** nothing. No request is sent.
+
+### Box 5 · Request sender
+
+Code: `App/frontend/api/client.ts`, `App/frontend/api/load-event.ts`,
+`App/frontend/api/responses.ts`
+
+- **In:** a request from box 2 or 3: a path, a method and a JSON body.
+- **Decides:**
+  1. Sends it to `/api` + the path, and waits up to 12 seconds.
+  2. No answer in time, or no connection → "We couldn't reach Whenkin. Please check your connection
+     and try again." (X19).
+  3. An answer that is not Whenkin's JSON, such as Nginx's error page while the server is down →
+     "Event saving is not available at this address yet. Please try again once setup is complete."
+  4. An error answer → the server's own message, or "Something went wrong. Please try again." if it
+     has none.
+  5. Otherwise → the data.
+- **Out:** the data, or one error with its message and status code. Boxes 2 and 3 show the message;
+  box 3 also uses the code (404 means the event or answer is gone, 409 means a conflict).
+- **Database:** nothing.
+
+### Box 6 · Server gate
+
+Code: `App/backend/app.ts`, `App/backend/shared/write-limit.ts`, `App/backend/shared/errors.ts`
+
+- **In:** every request to `/api/…`.
+- **Decides:**
+  1. Every answer gets security headers and is never cached.
+  2. Anything other than a read must come from the Whenkin website, judged by its `Origin` header
+     (X7), and from an address with at most 30 changes in the last minute (X8). The count is kept in
+     this server's memory, for up to 5,000 addresses.
+  3. The body must be JSON (X9) and at most 128 KiB; a bigger one gets "This request is too large.
+     Please choose fewer dates."
+  4. A path that matches no box → "This action could not be found."
+  5. Otherwise the request goes to box 7, 8, 9 or 10. When that box refuses with a reason, the gate
+     sends the reason. When it fails unexpectedly, for example because the database refused the row,
+     the gate sends "Your change could not be saved. Please try again in a moment." (X11, X18). That
+     happens even when the request was only a read.
+- **Out:** the request passed on, or an answer with a status and `{ error }`.
+- **Database:** nothing.
+
+### Box 7 · Create event
+
+Code: `App/backend/api/create-event.ts`, `App/backend/shared/validation.ts`,
+`App/backend/shared/time.ts`
+
+- **In:** `{ title, description, timezone, schedule_mode, dates, weekdays, startTime, endTime }`.
+- **Decides:**
+  1. Turns each day and its hours into exact moments. For calendar days, the hours are read in the
+     event's time zone. For days of the week, weekday 1–7 becomes Monday–Sunday of the made-up week
+     in January 2000, with the hours as typed.
+  2. A time skipped or repeated by a daylight-saving change, an unknown time zone on a dated event,
+     or an end after the year 9999 → X10.
+  3. Trims spaces from the name and the note, and sorts the days earliest first.
+  4. Saves the event and its days in one write. If the database refuses (name empty or over 100,
+     note over 1000, end not after start), or a field is missing → X11.
+- **Out:** `201 { id }`.
+- **Database:** DB1: one `events` row, and one `event_windows` row per day.
+
+### Box 8 · Read event
+
+Code: `App/backend/api/get-event.ts`, `App/backend/shared/event-queries.ts`,
+`App/backend/shared/common-ground.ts`
+
+- **In:** an event id.
+- **Decides:**
+  1. An id that is not a UUID, or no event with it → "This event could not be found." (X12).
+  2. Otherwise it reads the event, its days, its answers (least recently saved first) and their free
+     times, and works out when everyone is free: the stretches inside the offered times where every
+     person who answered is free. Touching stretches are joined. With no answers, there are none.
+- **Out:** `200` with the event:
+  `id, title, description, timezone, schedule_mode, slot_minutes, schedule_revision, created_at, windows, responses, response_count, candidates`.
+  Each response has `id, name, timezone, revision, ranges`; each candidate has `start, end`, the ids
+  of everyone free, and an empty `missing` list kept for older pages.
+- **Database:** reads all four tables; changes nothing. Boxes 9 and 10 also use its first step to
+  find the event.
+
+### Box 9 · Save answer
+
+Code: `App/backend/api/save-response.ts`
+
+- **In:** a new answer, `POST /api/events/<id>/responses` with
+  `{ name, timezone, ranges, schedule_revision }`; or a changed one,
+  `PUT /api/events/<id>/responses/<answer id>` with the same plus `revision`.
+- **Decides,** in this order:
+  1. The event exists (box 8's first step) → otherwise X12.
+  2. For a change: the answer exists in this event → otherwise X14.
+  3. The time zone is known and, for a change, `revision` is a whole number from 1 → otherwise X15.
+  4. `schedule_revision` matches the event's → otherwise X16 (never happens today).
+  5. `ranges` is a list of `{ start, end }` times → otherwise X15.
+  6. In one transaction: locks the event (its `write_revision` goes up by 1) and checks the schedule
+     again. For a change, the answer must still be at `revision` → otherwise X17. Then it writes the
+     answer and replaces its free times. If the database refuses (name empty or over 60 after
+     trimming, a stretch ending before it starts) → X18.
+- **Out:** `201 { id, revision: 1 }` for a new answer; `200 { id, revision }` with the new version
+  for a change.
+- **Database:** DB2 (new answer) or DB3 (changed answer).
+
+### Box 10 · Delete answer
+
+Code: `App/backend/api/delete-response.ts`
+
+- **In:** `DELETE /api/events/<id>/responses/<answer id>` with `{ revision, schedule_revision }`.
+- **Decides,** in this order:
+  1. The event exists → otherwise X12.
+  2. `revision` is a whole number from 1 → otherwise "Please reload this response before deleting
+     it." (X15).
+  3. `schedule_revision` matches → otherwise X16 (never happens today).
+  4. The answer exists in this event → otherwise "This response could not be found. Refresh the
+     group and try again." (X13 on the page).
+  5. In one transaction: locks the event and deletes the answer only if it is still at `revision` →
+     otherwise "This response changed. Review it before deleting." (X17).
+- **Out:** `200 { id }`.
+- **Database:** DB4: the `responses` row and, with it, its `availability` rows.
+
+## 4. Decisions and known problems
 
 Decided on 2026-12-27:
 
