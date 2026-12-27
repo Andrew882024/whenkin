@@ -29,7 +29,6 @@ lives in PostgreSQL and is accessed only through Prisma.
 
 | Method | URL                                     | Handler              |
 | ------ | --------------------------------------- | -------------------- |
-| GET    | `/api/health`                           | `health.ts`          |
 | GET    | `/api/retention`                        | `get-retention.ts`   |
 | POST   | `/api/events`                           | `create-event.ts`    |
 | GET    | `/api/events/:id`                       | `get-event.ts`       |

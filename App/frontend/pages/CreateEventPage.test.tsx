@@ -1,9 +1,8 @@
 /**
- * Create event page (/): the form that calls GET /api/health and POST /api/events.
+ * Create event page (/): the form that calls POST /api/events.
  * The API is faked: each test chooses its answers and checks exactly what the page sent.
  *
  * EXPECTED: WHAT THE PAGE SENDS
- *   On opening: GET /api/health. Create is enabled only when it answers { ready: true }.
  *   On "Create Event & Get a Link", one POST /api/events with
  *     { title, description, timezone, schedule_mode, dates, weekdays, startTime, endTime }
  *     title          as typed in "Event Name"
@@ -18,8 +17,6 @@
  *   While waiting: "Creating your event…", button disabled. (On success the page moves to the
  *   new event; that is checked in the end-to-end tests, because it leaves this page.)
  *   An error answer: the API's message, and the button works again.
- *   Health { ready: false }: "Event creation is still being set up."; no connection:
- *   "We can’t reach event saving right now." with "Retry Connection".
  *
  * EXPECTED: NOTHING IS SENT WHEN
  *   the name is empty or only spaces (reminder "Enter an event name before creating your
@@ -36,8 +33,6 @@ import { fakeApi, type FakeAnswer } from '../test/fake-api';
 import { renderPage } from '../test/render';
 import CreateEventPage from './CreateEventPage';
 
-const READY = { body: { ready: true } };
-
 // The days picked in these tests: the 10th and 12th of next month (always in the future).
 const now = new Date();
 const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
@@ -48,7 +43,7 @@ const day = (n: number) => `${nextMonth.getFullYear()}-${two(nextMonth.getMonth(
 
 /** Open the create page with these API answers. */
 async function openPage(answers: Record<string, FakeAnswer | FakeAnswer[]> = {}) {
-  const api = fakeApi({ 'GET /health': READY, 'POST /events': 'never', ...answers });
+  const api = fakeApi({ 'POST /events': 'never', ...answers });
   const screen = await renderPage(<CreateEventPage />);
   return { screen, api };
 }
@@ -283,40 +278,11 @@ describe('Create page: what it shows from the answers', () => {
     await createButton(screen).click();
     expect(api.requests('POST', '/events')).toHaveLength(2);
   });
-
-  test.each([
-    {
-      case: 'health { ready: false }',
-      health: { body: { ready: false } },
-      shown: 'Event creation is still being set up.',
-    },
-    {
-      case: 'health unreachable',
-      health: 'network' as const,
-      shown: 'We can’t reach event saving right now.',
-    },
-  ])('$case → "$shown", Create disabled', async ({ health, shown }) => {
-    const { screen } = await openPage({ 'GET /health': health });
-
-    await expect.element(screen.getByText(shown)).toBeVisible();
-    await expect.element(createButton(screen)).toBeDisabled();
-  });
-
-  test('"Retry Connection" asks /api/health again; when ready, Create works', async () => {
-    const { screen, api } = await openPage({ 'GET /health': ['network', READY] });
-    await expect.element(screen.getByText('We can’t reach event saving right now.')).toBeVisible();
-
-    await screen.getByRole('button', { name: 'Retry Connection' }).click();
-
-    await expect.element(createButton(screen)).toBeEnabled();
-    expect(api.requests('GET', '/health')).toHaveLength(2);
-  });
 });
 
 describe('Create page: in Chinese', () => {
   test('an API error message with a translation is shown in Chinese', async () => {
     fakeApi({
-      'GET /health': READY,
       'POST /events': {
         status: 400,
         body: { error: 'Choose times within the supported year range.' },

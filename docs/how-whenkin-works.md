@@ -133,64 +133,62 @@ flowchart TD
   %% Create: the page checks first
   create --> c1{"Event name typed?"}
   c1 -- no --> X1["X1 · Page scrolls to the name and says: Enter an event name before creating your event"]:::nothing
-  c1 -- yes --> c2{"Server ready? (asked when the page opened)"}
-  c2 -- no --> X2["X2 · Create is disabled; notice says the server can't be reached or is still being set up"]:::nothing
-  c2 -- yes --> c3{"At least one day picked?"}
-  c3 -- no --> X3["X3 · Choose at least one date on the calendar / day of the week"]:::nothing
+  c1 -- yes --> c3{"At least one day picked?"}
+  c3 -- no --> X2["X2 · Choose at least one date on the calendar / day of the week"]:::nothing
   c3 -- yes --> c4{"End later than start?"}
-  c4 -- no --> X4["X4 · Choose an end time after the start time"]:::nothing
+  c4 -- no --> X3["X3 · Choose an end time after the start time"]:::nothing
   c4 -- yes --> gate
 
   %% Save: the page checks first
   save --> s1{"Name typed?"}
-  s1 -- no --> X5["X5 · Enter your name before editing availability"]:::nothing
+  s1 -- no --> X4["X4 · Enter your name before editing availability"]:::nothing
   s1 -- yes --> s2{"Anything changed since the last save, and no unresolved conflict?"}
-  s2 -- no --> X6["X6 · Save is disabled"]:::nothing
+  s2 -- no --> X5["X5 · Save is disabled"]:::nothing
   s2 -- yes --> gate
 
   %% Delete: the page asks first
   delete --> d1{"Confirms Delete in the popup?"}
-  d1 -- "no, Cancel" --> X7["X7 · Popup closes"]:::nothing
+  d1 -- "no, Cancel" --> X6["X6 · Popup closes"]:::nothing
   d1 -- yes --> gate
 
   %% Every change: the same three server checks
   gate{"Server: sent from the Whenkin website?"}
-  gate -- no --> X8["X8 · Please make changes from the Whenkin website"]:::nothing
+  gate -- no --> X7["X7 · Please make changes from the Whenkin website"]:::nothing
   gate -- yes --> rate{"30 changes or fewer this minute from this address?"}
-  rate -- no --> X9["X9 · Too many changes at once. Please wait a minute and try again"]:::nothing
+  rate -- no --> X8["X8 · Too many changes at once. Please wait a minute and try again"]:::nothing
   rate -- yes --> read{"Readable?"}
-  read -- no --> X10["X10 · The information could not be read. Please try again"]:::nothing
+  read -- no --> X9["X9 · The information could not be read. Please try again"]:::nothing
   read -- "yes, a new event" --> e1
   read -- "yes, an answer or a delete" --> a1
 
   %% Server: new event
   e1{"Every day and hour is a real moment in that time zone?"}
-  e1 -- "no: skipped or repeated by daylight saving, unknown time zone, past year 9999" --> X11["X11 · A chosen time is invalid or repeats during a daylight saving change (past 9999: Choose times within the supported year range)"]:::nothing
+  e1 -- "no: skipped or repeated by daylight saving, unknown time zone, past year 9999" --> X10["X10 · A chosen time is invalid or repeats during a daylight saving change (past 9999: Choose times within the supported year range)"]:::nothing
   e1 -- yes --> e2{"Database accepts it?"}
-  e2 -- "no: name empty or too long, note too long, end not after start" --> X12["X12 · Broken: Your change could not be saved. Please try again in a moment"]:::nothing
+  e2 -- "no: name empty or too long, note too long, end not after start" --> X11["X11 · Broken: Your change could not be saved. Please try again in a moment"]:::nothing
   e2 -- yes --> DB1["DB1 · events: +1 row · event_windows: +1 row per day · the page opens /e/&lt;id&gt;"]:::change
 
   %% Server: answers and deletes
   a1{"Event exists and has not expired?"}
-  a1 -- "no such event" --> X13["X13 · This event could not be found. It may have expired"]:::nothing
-  a1 -- expired --> X14["X14 · Page switches to: This event link has expired"]:::nothing
+  a1 -- "no such event" --> X12["X12 · This event could not be found. It may have expired"]:::nothing
+  a1 -- expired --> X13["X13 · Page switches to: This event link has expired"]:::nothing
   a1 -- yes --> a2{"Changing or deleting an existing answer: does it exist in this event?"}
-  a2 -- "no, delete" --> X15["X15 · Page reloads; if the answer is gone, it is shown as deleted"]:::nothing
-  a2 -- "no, save" --> X16["X16 · This response could not be found. Refresh the group and try again"]:::nothing
+  a2 -- "no, delete" --> X14["X14 · Page reloads; if the answer is gone, it is shown as deleted"]:::nothing
+  a2 -- "no, save" --> X15["X15 · This response could not be found. Refresh the group and try again"]:::nothing
   a2 -- "yes, or a new answer" --> a3{"Time zone known? Version sent for a change or delete? Free times readable?"}
-  a3 -- no --> X17["X17 · Please choose a valid time zone / Please reload this response / The information could not be read"]:::nothing
+  a3 -- no --> X16["X16 · Please choose a valid time zone / Please reload this response / The information could not be read"]:::nothing
   a3 -- yes --> a4{"Same schedule version as the event? (always 1)"}
-  a4 -- no --> X18["X18 · The event schedule changed. Reload before saving your changes"]:::nothing
+  a4 -- no --> X17["X17 · The event schedule changed. Reload before saving your changes"]:::nothing
   a4 -- yes --> a5{"Changing or deleting: answer still at the version the page started from?"}
-  a5 -- "no, someone else changed it" --> X19["X19 · This response changed: select the person again before saving, or review it before deleting · saving blocked until they do"]:::nothing
+  a5 -- "no, someone else changed it" --> X18["X18 · This response changed: select the person again before saving, or review it before deleting · saving blocked until they do"]:::nothing
   a5 -- "yes, or a new answer" --> a6{"Database accepts it?"}
-  a6 -- "no: name empty or too long, a stretch ending before it starts" --> X20["X20 · Broken: Your change could not be saved. Please try again in a moment"]:::nothing
+  a6 -- "no: name empty or too long, a stretch ending before it starts" --> X19["X19 · Broken: Your change could not be saved. Please try again in a moment"]:::nothing
   a6 -- "yes, new answer" --> DB2["DB2 · responses: +1 row, revision 1 · availability: +1 row per free stretch · events.write_revision +1"]:::change
   a6 -- "yes, changed answer" --> DB3["DB3 · responses: name replaced, revision +1, updated_at now · availability: all of this person's rows replaced · events.write_revision +1"]:::change
   a6 -- "yes, delete" --> DB4["DB4 · responses: −1 row · availability: that person's rows removed · events.write_revision +1"]:::change
 ```
 
-One more ending applies to every request: **X21 · no answer from the server within 12 seconds**. The
+One more ending applies to every request: **X20 · no answer from the server within 12 seconds**. The
 page says "We couldn't reach Whenkin. Please check your connection and try again", keeps what was
 typed, and nothing is changed.
 
@@ -203,7 +201,7 @@ These never change the database:
   open, the page reloads the event every 10 seconds and whenever the window comes back into focus.
 - **Edit &lt;name&gt;** loads that person's answer into the form. If the form has unsaved changes,
   it refuses: "Save your changes before switching responses."
-- **The home page** asks whether the server is ready (this decides X2) and how long events last.
+- **The home page** asks how long events last.
 - **The time zone and language pickers, Share Event and the group view** only change what this
   browser shows.
 
@@ -213,11 +211,11 @@ Decided on 2026-12-27:
 
 - **Requests from outside the website are not our concern.** Anything only a request made outside
   the website can trigger is left as it is. That covers wrong input getting "broken, try again in a
-  moment" (X12, X20) instead of a reason, and wrong input being stored: an event with no days, more
+  moment" (X11, X19) instead of a reason, and wrong input being stored: an event with no days, more
   than 31 days, a day in the past, the same day twice, weekday 0 or 8, an unknown time zone on a
   weekly event, and free time outside the offered times or off the half-hour grid. The website's own
   checks prevent all of these. If the website itself can trigger one, it is a bug.
-- **`events.schedule_revision` stays**, even though it is always 1 and X18 can never happen.
+- **`events.schedule_revision` stays**, even though it is always 1 and X17 can never happen.
 - **Expired events are not deleted.** They stay in the database; every request for them is refused.
 - **`events.organizer_name` was removed**: the site never asked for it, so it was always empty.
 

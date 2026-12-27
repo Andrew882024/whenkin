@@ -1,7 +1,7 @@
 /** Collects an event schedule and requests its shareable link. */
 import { useLanguage } from '../i18n/LanguageProvider';
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Info, LoaderCircle, Plus, RefreshCw } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { ArrowRight, LoaderCircle, Plus } from 'lucide-react';
 import SchedulePicker from '../components/SchedulePicker/SchedulePicker';
 import TimezonePicker from '../components/TimezonePicker';
 import { api } from '../api/client';
@@ -17,23 +17,9 @@ const scheduleErrors = {
 } as const;
 
 /**
- * Distinguish an API connection failure from an unready database.
- * @returns ready for creation, setup when the API responds but its database is not
- * ready, or unreachable when the request fails.
- */
-async function connectionStatus(): Promise<'ready' | 'setup' | 'unreachable'> {
-  try {
-    const result = await api<{ ready: boolean }>('/health');
-    return result.ready === true ? 'ready' : 'setup';
-  } catch {
-    return 'unreachable';
-  }
-}
-
-/**
  * Event-creation page component that collects and validates the offered
  * schedule.
- * @returns The event form, connection feedback, and required-field reminders.
+ * @returns The event form and its required-field reminders.
  */
 export default function CreateEventPage() {
   const { t } = useLanguage();
@@ -53,37 +39,6 @@ export default function CreateEventPage() {
   const [end, setEnd] = useState('18:00');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [connection, setConnection] = useState<'checking' | 'ready' | 'setup' | 'unreachable'>(
-    'checking',
-  );
-
-  /** Show the checking state while retrying API/database readiness. */
-  const checkConnection = async () => {
-    setConnection('checking');
-    setConnection(await connectionStatus());
-  };
-
-  /**
-   * Check creation readiness once and ignore a response after the page
-   * unmounts.
-   * @returns Cleanup that ignores a readiness response after the page has
-   * unmounted.
-   */
-  useEffect(() => {
-    let alive = true;
-    void connectionStatus().then(
-      /* Apply the readiness result only while this page is still mounted. */
-      (status) => {
-        if (alive) {
-          setConnection(status);
-        }
-      },
-    );
-    // Prevent a late connection result from updating an unmounted creation page.
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   /** Update selected dates and clear only their missing-selection warning. */
   function handleDatesChange(next: string[]) {
@@ -108,7 +63,7 @@ export default function CreateEventPage() {
   }
 
   /**
-   * Check the name, API readiness, selected days, and time order before submitting.
+   * Check the name, selected days, and time order before submitting.
    * Send local dates/clock times with the event timezone for conversion to stored windows.
    * Open the reply page only after a successful save.
    */
@@ -117,9 +72,6 @@ export default function CreateEventPage() {
     setError('');
     if (!title.trim()) {
       void notifyRequired('Enter an event name before creating your event.', titleInput.current);
-      return;
-    }
-    if (connection !== 'ready') {
       return;
     }
     if (scheduleMode === 'weekdays' ? !weekdays.length : !dates.length) {
@@ -231,56 +183,15 @@ export default function CreateEventPage() {
           />
           <TimeRangePicker start={start} end={end} onStartChange={setStart} onEndChange={setEnd} />
           <TimezonePicker value={zone} onChange={setZone} />
-          {(connection === 'setup' || connection === 'unreachable') && (
-            <div className="connection-notice" role="status">
-              <Info size={17} />
-              <div>
-                <strong>
-                  {t(
-                    connection === 'setup'
-                      ? 'Event creation is still being set up.'
-                      : 'We can’t reach event saving right now.',
-                  )}
-                </strong>
-                <p>
-                  {t(
-                    connection === 'setup'
-                      ? 'Shareable links will be available when setup is complete.'
-                      : 'Your form is still here. Please retry the connection.',
-                  )}
-                </p>
-                <div>
-                  <button
-                    type="button"
-                    className="text-button"
-                    onClick={
-                      /* Retry the creation page's connection check. */
-                      () => void checkConnection()
-                    }
-                  >
-                    <RefreshCw size={12} /> {t('Retry Connection')}
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
           {error && (
             <p className="error-message" role="alert">
               {t(error)}
             </p>
           )}
-          <button
-            disabled={busy || connection !== 'ready'}
-            className="button primary create-submit"
-            type="submit"
-          >
+          <button disabled={busy} className="button primary create-submit" type="submit">
             {busy ? (
               <>
                 <LoaderCircle className="spin" size={18} /> {t('Creating your event…')}
-              </>
-            ) : connection === 'checking' ? (
-              <>
-                <LoaderCircle className="spin" size={18} /> {t('Checking connection…')}
               </>
             ) : (
               <>

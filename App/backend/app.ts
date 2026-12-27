@@ -5,7 +5,6 @@ import type { PrismaClient } from './db/client.js';
 import { Problem } from './shared/validation.js';
 import { WriteLimiter } from './shared/write-limit.js';
 import { errorHandler } from './shared/errors.js';
-import health from './api/health.js';
 import createEvent from './api/create-event.js';
 import getEvent from './api/get-event.js';
 import saveResponse from './api/save-response.js';
@@ -56,7 +55,6 @@ export function createApp(prisma: PrismaClient, options: AppOptions = {}) {
   );
   // Keep the previous 128 KiB JSON-body limit, including clients without a content type.
   app.use(express.json({ limit: 131072 }));
-  app.get('/api/health', health(prisma));
   app.get('/api/retention', getRetention(prisma));
   app.post('/api/events', createEvent(prisma));
   app.get('/api/events/:id', getEvent(prisma));

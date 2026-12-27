@@ -21,7 +21,7 @@ export default defineConfig({
   webServer: [
     {
       command: 'node --import tsx App/backend/server.ts',
-      url: `http://127.0.0.1:${API_PORT}/api/health`,
+      url: `http://127.0.0.1:${API_PORT}/api/retention`,
       env: { DATABASE_URL: process.env.TEST_DATABASE_URL ?? '', PORT: API_PORT },
       reuseExistingServer: false,
     },
