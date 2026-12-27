@@ -243,11 +243,11 @@ picker** switches between English and Chinese.
 
 ## 3. The boxes
 
-A person is on one side, the database on the other. Every request passes through these boxes; each
+A person is at the top, the database at the bottom. Every request passes through these boxes; each
 one only talks to its neighbours.
 
 ```mermaid
-flowchart LR
+flowchart TD
   classDef browser fill:#e3ecff,stroke:#3557c4,color:#000
   classDef server fill:#fff4d6,stroke:#b7791f,color:#000
   classDef db fill:#d8f5d8,stroke:#2e7d32,color:#000
