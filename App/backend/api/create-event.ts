@@ -30,7 +30,6 @@ async function handleCreateEvent(prisma: PrismaClient, req: Request, res: Respon
       id,
       title: prepared.title as string,
       description: prepared.description as string,
-      organizer_name: prepared.organizer as string,
       timezone: input.timezone,
       schedule_mode: prepared.mode,
       slot_minutes: 30,

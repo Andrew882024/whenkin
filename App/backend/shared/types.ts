@@ -20,7 +20,6 @@ export type MeetingEvent = {
   id: string;
   title: string;
   description: string;
-  organizer_name: string;
   timezone: string;
   schedule_mode?: 'dates' | 'weekdays';
   /** Saved selection granularity; missing metadata belongs to the legacy 15-minute format. */
@@ -40,7 +39,6 @@ export type MeetingEvent = {
 export type CreateInput = {
   title: string;
   description: string;
-  organizer_name?: string;
   timezone: string;
   dates: string[];
   schedule_mode?: 'dates' | 'weekdays';

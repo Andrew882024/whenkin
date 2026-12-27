@@ -52,7 +52,6 @@ export async function insertEvent(
     data: {
       id: crypto.randomUUID(),
       title: 'Team lunch',
-      organizer_name: 'Ada',
       timezone: fields.timezone ?? 'America/New_York',
       schedule_mode: fields.schedule_mode ?? 'dates',
       created_at: fields.created_at,

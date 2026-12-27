@@ -4,7 +4,6 @@
  * EXPECTED INPUT (JSON, sent from the Whenkin website)
  *   title          1–100 characters (spaces around it are removed)
  *   description    optional, up to 1000 characters
- *   organizer_name optional, up to 60 characters
  *   timezone       the organizer's time zone, e.g. "America/New_York"
  *   schedule_mode  "dates" (default) or "weekdays"
  *   dates          for "dates": 1–31 calendar days, "YYYY-MM-DD", not in the past
@@ -34,7 +33,6 @@ import { api, prisma } from '../test/api';
 const form = {
   title: 'Team lunch',
   description: 'Pick a day',
-  organizer_name: 'Ada',
   timezone: 'America/New_York',
   dates: ['2027-03-10'],
   startTime: '09:00',
@@ -94,33 +92,24 @@ describe('POST /api/events: valid forms → 201 and saved', () => {
     expect((await saved(res.body.id)).windows).toEqual(windows);
   });
 
-  test('spaces around the title, description and organizer name are removed', async () => {
+  test('spaces around the title and description are removed', async () => {
     const res = await api().post('/api/events', {
       ...form,
       title: '  Lunch ',
       description: ' Bring food ',
-      organizer_name: ' Ada ',
     });
 
     expect(res.status).toBe(201);
     const event = await saved(res.body.id);
-    expect([event.title, event.description, event.organizer_name]).toEqual([
-      'Lunch',
-      'Bring food',
-      'Ada',
-    ]);
+    expect([event.title, event.description]).toEqual(['Lunch', 'Bring food']);
   });
 
-  test('no description and no organizer name are saved as empty text', async () => {
-    const res = await api().post('/api/events', {
-      ...form,
-      description: undefined,
-      organizer_name: undefined,
-    });
+  test('no description is saved as empty text', async () => {
+    const res = await api().post('/api/events', { ...form, description: undefined });
 
     expect(res.status).toBe(201);
     const event = await saved(res.body.id);
-    expect([event.description, event.organizer_name]).toEqual(['', '']);
+    expect(event.description).toBe('');
   });
 });
 
@@ -134,10 +123,6 @@ describe('POST /api/events: invalid input → 400, nothing saved', () => {
     {
       case: 'description longer than 1000 characters',
       input: { ...form, description: 'x'.repeat(1001) },
-    },
-    {
-      case: 'organizer name longer than 60 characters',
-      input: { ...form, organizer_name: 'x'.repeat(61) },
     },
     { case: 'unknown time zone', input: { ...form, timezone: 'Mars/Olympus_Mons' } },
     { case: 'no time zone', input: { ...form, timezone: undefined } },

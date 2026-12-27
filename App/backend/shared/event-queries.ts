@@ -83,7 +83,6 @@ export async function readEvent(
     id: row.id,
     title: row.title,
     description: row.description,
-    organizer_name: row.organizer_name,
     timezone: row.timezone,
     created_at: row.created_at.toISOString(),
     expires_at: expires.toISOString(),

@@ -59,7 +59,6 @@ const event: MeetingEvent = {
   id: 'e1',
   title: 'Team lunch',
   description: 'Pick a time',
-  organizer_name: 'Ada',
   timezone: 'America/New_York',
   schedule_mode: 'dates',
   slot_minutes: 30,

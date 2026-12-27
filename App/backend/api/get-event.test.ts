@@ -5,8 +5,8 @@
  *   :id   the event's id (a UUID) from the event link
  *
  * EXPECTED OUTPUT
- *   200   The event: id, title, description, organizer_name, timezone, schedule_mode,
- *         slot_minutes, schedule_revision, windows (offered times, earliest first), created_at,
+ *   200   The event: id, title, description, timezone, schedule_mode, slot_minutes,
+ *         schedule_revision, windows (offered times, earliest first), created_at,
  *         expires_at (= created_at + the retention policy's months, 12 by default),
  *         responses (each: id, name, timezone, revision, ranges), response_count, and
  *         candidates: the periods inside the offered windows when everyone who replied is free.
@@ -37,7 +37,6 @@ describe('GET /api/events/:id: the event', () => {
       id: event.id,
       title: 'Team lunch',
       description: '',
-      organizer_name: 'Ada',
       timezone: 'America/New_York',
       schedule_mode: 'dates',
       slot_minutes: 30,

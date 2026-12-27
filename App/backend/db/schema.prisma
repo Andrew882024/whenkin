@@ -22,7 +22,6 @@ model events {
   id                String          @id @db.Uuid
   title             String
   description       String          @default("")
-  organizer_name    String
   timezone          String
   schedule_mode     schedule_mode   @default(dates)
   /// 15 belongs to older events; new events use 30-minute slots.

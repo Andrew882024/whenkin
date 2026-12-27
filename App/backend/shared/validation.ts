@@ -60,7 +60,6 @@ export function prepareEvent(input: CreateInput) {
   );
   return {
     title: trimText(input.title),
-    organizer: trimText(input.organizer_name ?? ''),
     description: trimText(input.description ?? ''),
     mode,
     windows: windows.sort(

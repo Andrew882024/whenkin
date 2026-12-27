@@ -28,7 +28,6 @@
  * EDGE CASES AND SUSPECTED WEAK SPOTS
  *   - The page sends both dates and weekdays every time; days picked in the other mode may leak
  *     into the request.
- *   - The page does not send an organizer name; the form has no field for it.
  *   - Double-clicking Create must send one request, not two events.
  */
 import { userEvent } from 'vitest/browser';
