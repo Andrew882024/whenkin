@@ -2,12 +2,9 @@ import type { Prisma, PrismaClient } from '../db/client.js';
 import type { MeetingEvent, TimeRange } from './types.js';
 import { Problem, checkId } from './validation.js';
 import { commonGround } from './common-ground.js';
-import { retentionDeadline, retentionMonths } from './retention.js';
 
-const EVENT_EXPIRED_MESSAGE = 'This event has expired.';
-
-/** An event as read by readEvent; its expiry is always present. */
-export type ActiveEvent = MeetingEvent & { expires_at: string; schedule_revision: number };
+/** An event as read by readEvent; its schedule revision is always present. */
+export type ActiveEvent = MeetingEvent & { schedule_revision: number };
 
 /** Read and order a stored range's boundaries as API time ranges. */
 const rangeQuery = {
@@ -37,7 +34,7 @@ export async function requireEventResponse(
 }
 
 /**
- * Read an active event; throw Problem for missing or expired links.
+ * Read an event; throw Problem when the link matches no event.
  * @param includeResponses - Also load replies and calculate everyone's free time.
  * @returns The event with ordered windows; responses/candidates are empty when omitted.
  */
@@ -47,7 +44,7 @@ export async function readEvent(
   includeResponses = false,
 ): Promise<ActiveEvent> {
   checkId(id);
-  const [row, replies, months] = await Promise.all([
+  const [row, replies] = await Promise.all([
     prisma.events.findUnique({
       where: { id },
       include: { event_windows: rangeQuery, _count: { select: { responses: true } } },
@@ -59,14 +56,9 @@ export async function readEvent(
         orderBy: { updated_at: 'asc' },
       })
       : [],
-    retentionMonths(prisma),
   ]);
   if (!row) {
-    throw new Problem(404, 'This event could not be found. It may have expired.');
-  }
-  const expires = retentionDeadline(row.created_at, months);
-  if (expires <= new Date()) {
-    throw new Problem(410, EVENT_EXPIRED_MESSAGE);
+    throw new Problem(404, 'This event could not be found.');
   }
   const windows = row.event_windows.map(toRange);
   const responses = replies.map(
@@ -85,7 +77,6 @@ export async function readEvent(
     description: row.description,
     timezone: row.timezone,
     created_at: row.created_at.toISOString(),
-    expires_at: expires.toISOString(),
     schedule_revision: row.schedule_revision,
     schedule_mode: row.schedule_mode,
     slot_minutes: row.slot_minutes as 15 | 30,
@@ -102,8 +93,7 @@ export async function readEvent(
 
 /**
  * Start a reply write: lock the event row until the transaction ends, so writes to one event
- * run one at a time, then confirm the schedule still matches what was read and the event has
- * not expired.
+ * run one at a time, then confirm the schedule still matches what was read.
  * @returns Whether the write may continue; false means the caller should report a conflict.
  */
 export async function lockEvent(tx: Prisma.TransactionClient, event: ActiveEvent) {
@@ -111,5 +101,5 @@ export async function lockEvent(tx: Prisma.TransactionClient, event: ActiveEvent
     where: { id: event.id, schedule_revision: event.schedule_revision },
     data: { write_revision: { increment: 1 } },
   });
-  return count === 1 && Date.parse(event.expires_at) > Date.now();
+  return count === 1;
 }

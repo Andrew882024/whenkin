@@ -31,7 +31,6 @@ export type MeetingEvent = {
   schedule_revision?: number;
   response_count?: number;
   created_at?: string;
-  expires_at?: string;
   /** Periods when every saved responder is available, calculated by the backend. */
   candidates?: Candidate[];
 };

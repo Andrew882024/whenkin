@@ -20,7 +20,7 @@
  *
  * EXPECTED: WHAT THE PAGE SHOWS FROM THE ANSWERS
  *   The event's title, description, responders and grid. "All changes saved" after a save.
- *   404 → "This event has expired or could not be found."; 410 → "This event link has expired."
+ *   404 → "This event could not be found."
  *   Other errors: the API's message.
  *
  * EXPECTED: NOTHING IS SENT WHEN
@@ -64,7 +64,6 @@ const event: MeetingEvent = {
   slot_minutes: 30,
   schedule_revision: 1,
   created_at: '2026-12-01T00:00:00.000Z',
-  expires_at: '2027-12-01T00:00:00.000Z',
   windows: [{ start: '2027-03-10T14:00:00.000Z', end: '2027-03-10T22:00:00.000Z' }],
   responses: [grace, alan],
   response_count: 2,
@@ -103,16 +102,8 @@ describe('Event page: opening', () => {
   test.each([
     {
       case: '404',
-      answer: {
-        status: 404,
-        body: { error: 'This event could not be found. It may have expired.' },
-      },
-      shown: 'This event has expired or could not be found.',
-    },
-    {
-      case: '410',
-      answer: { status: 410, body: { error: 'This event has expired.' } },
-      shown: 'This event link has expired.',
+      answer: { status: 404, body: { error: 'This event could not be found.' } },
+      shown: 'This event could not be found.',
     },
     {
       case: '503',
@@ -245,11 +236,6 @@ describe('Event page: a new reply', () => {
   });
 
   test.each([
-    {
-      case: '410 expired',
-      answer: { status: 410, body: { error: 'This event has expired.' } },
-      shown: 'This event link has expired.',
-    },
     {
       case: '409 schedule changed',
       answer: {

@@ -13,7 +13,7 @@ export type FakeAnswer = { status?: number; body: unknown } | 'network' | 'never
 /**
  * Replace fetch. `answers` maps "METHOD /path" (for example "GET /events/abc") to an answer,
  * or to a list of answers used one after another (the last one repeats).
- * Unlisted requests answer 404, and GET /retention answers 12 months unless listed.
+ * Unlisted requests answer 404.
  */
 export function fakeApi(answers: Record<string, FakeAnswer | FakeAnswer[]>) {
   const sent: SentRequest[] = [];
@@ -23,12 +23,8 @@ export function fakeApi(answers: Record<string, FakeAnswer | FakeAnswer[]>) {
     const path = String(input).replace(/^\/api/, '');
     const body = typeof init.body === 'string' ? JSON.parse(init.body) : undefined;
     const key = `${method} ${path}`;
-    if (key !== 'GET /retention') {
-      sent.push({ method, path, body });
-    }
-    const listed =
-      answers[key] ??
-      (key === 'GET /retention' ? { body: { value: 12, unit: 'month' } } : undefined);
+    sent.push({ method, path, body });
+    const listed = answers[key];
     const list = Array.isArray(listed) ? listed : [listed];
     const index = Math.min(used.get(key) ?? 0, list.length - 1);
     used.set(key, index + 1);

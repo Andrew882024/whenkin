@@ -7,22 +7,19 @@
  * EXPECTED OUTPUT
  *   200   The event: id, title, description, timezone, schedule_mode, slot_minutes,
  *         schedule_revision, windows (offered times, earliest first), created_at,
- *         expires_at (= created_at + the retention policy's months, 12 by default),
  *         responses (each: id, name, timezone, revision, ranges), response_count, and
  *         candidates: the periods inside the offered windows when everyone who replied is free.
  *   404   Unknown or malformed id.
- *   410   The event has expired.
  *
  * EDGE CASES AND SUSPECTED WEAK SPOTS
  *   - Free time outside the offered windows must not count as shared time.
  *   - Touching periods should merge into one candidate, not many small ones.
- *   - Expiry is computed on every read; an event exactly at its deadline must count as expired.
  *   - The answer is public to anyone with the link: it must not leak internal fields such as
  *     write_revision.
  *   - An id in capital letters is the same UUID; it should find the same event.
  */
 import { describe, expect, test } from 'vitest';
-import { UNKNOWN_ID, api, insertEvent, insertResponse, prisma } from '../test/api';
+import { UNKNOWN_ID, api, insertEvent, insertResponse } from '../test/api';
 
 const WINDOW = { start: '2027-03-10T14:00:00.000Z', end: '2027-03-10T22:00:00.000Z' };
 
@@ -43,7 +40,6 @@ describe('GET /api/events/:id: the event', () => {
       schedule_revision: 1,
       windows: [WINDOW],
       created_at: '2026-12-01T00:00:00.000Z',
-      expires_at: '2027-12-01T00:00:00.000Z',
       responses: [],
       response_count: 0,
       candidates: [],
@@ -179,39 +175,7 @@ describe('GET /api/events/:id: when everyone is free (candidates)', () => {
   });
 });
 
-describe('GET /api/events/:id: expired, unknown and malformed links', () => {
-  const monthsAgo = (months: number, plusMs = 0) => {
-    const date = new Date();
-    date.setUTCMonth(date.getUTCMonth() - months);
-    return new Date(date.getTime() + plusMs);
-  };
-
-  test.each([
-    { case: 'created 11 months ago, kept 12', created: monthsAgo(11), keep: 12, status: 200 },
-    { case: 'created 13 months ago, kept 12', created: monthsAgo(13), keep: 12, status: 410 },
-    { case: 'created 2 months ago, kept 1', created: monthsAgo(2), keep: 1, status: 410 },
-    {
-      case: 'one minute before its deadline',
-      created: monthsAgo(12, 60_000),
-      keep: 12,
-      status: 200,
-    },
-    { case: 'exactly at its deadline', created: monthsAgo(12), keep: 12, status: 410 },
-  ])('$case → $status', async ({ created, keep, status }) => {
-    await prisma.event_retention_config.update({
-      where: { singleton: true },
-      data: { months: keep },
-    });
-    const event = await insertEvent({ created_at: created });
-
-    const res = await api().get('/api/events/' + event.id);
-
-    expect(res.status).toBe(status);
-    if (status === 410) {
-      expect(res.body.error).toBe('This event has expired.');
-    }
-  });
-
+describe('GET /api/events/:id: unknown and malformed links', () => {
   test.each([
     { case: 'an id that belongs to no event', id: UNKNOWN_ID },
     { case: 'an id that is not a UUID', id: 'not-an-id' },

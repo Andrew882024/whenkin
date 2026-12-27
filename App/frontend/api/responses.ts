@@ -30,7 +30,7 @@ export function saveEventResponse(
 
 /**
  * Delete the expected reply version. A 404 is accepted only if a fresh event
- * confirms its absence; missing/expired events and all other errors still reject.
+ * confirms its absence; a missing event and all other errors still reject.
  * @returns Fresh event data when absence needed verification, otherwise undefined.
  */
 export async function removeEventResponse(

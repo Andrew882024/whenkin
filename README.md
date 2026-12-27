@@ -5,8 +5,8 @@ weekdays, shares the link, and everyone marks when they are free. The page highl
 everyone is available. Time zones are converted automatically. The interface is in English and
 Simplified Chinese.
 
-Anyone with an event link can view, edit and delete its responses. Links expire 12 months after
-creation by default.
+Anyone with an event link can view, edit and delete its responses. Events never expire; they are
+kept until they are deleted from the database.
 
 ## Run with Docker
 

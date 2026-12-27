@@ -2,13 +2,12 @@
 import { useLanguage, type Language } from '../i18n/LanguageProvider';
 import React from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import EventLimits from '../components/EventLimits';
 import { OPERATOR } from '../components/SiteLayout/Copyright';
 
 const LEGAL = {
   country: 'United States',
   email: 'j4ouyang@ucsd.edu',
-  updated: '2026-11-29',
+  updated: '2026-12-27',
 } as const;
 /** Identifies which legal document the page should display. */
 export type LegalKind = 'terms' | 'privacy';
@@ -18,37 +17,18 @@ type Section = { title: string; paragraphs: string[] };
 type LegalDocument = { title: string; summary: string; sections: Section[] };
 
 /**
- * Legal-text rendering component that inserts live retention wording and
- * contact links.
- * @returns A paragraph with retention placeholders resolved and email
- * addresses linked.
+ * Legal-text paragraph with the contact address turned into a mail link.
+ * @returns The paragraph, with each email address linked.
  */
 function Paragraph({ text }: { text: string }) {
   return (
     <p>
-      {text.split('{retention}').map(
-        /**
-         * @returns A legal-text fragment preceded by the live retention
-         * duration where required.
-         */
-        (part, index) => (
-          <React.Fragment key={index}>
-            {index > 0 && <EventLimits variant="duration" />}
-            {part.split(LEGAL.email).map(
-              /**
-               * @returns A text fragment with a linked contact address
-               * inserted between email-separated parts.
-               */
-              (text, emailIndex) => (
-                <React.Fragment key={emailIndex}>
-                  {emailIndex > 0 && <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>}
-                  {text}
-                </React.Fragment>
-              ),
-            )}
-          </React.Fragment>
-        ),
-      )}
+      {text.split(LEGAL.email).map((part, index) => (
+        <React.Fragment key={index}>
+          {index > 0 && <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>}
+          {part}
+        </React.Fragment>
+      ))}
     </p>
   );
 }
@@ -115,8 +95,7 @@ export default function LegalPage({ kind }: { kind: LegalKind }) {
                 <h2 id={`${kind}-heading-${index + 1}`}>{section.title}</h2>
                 {section.paragraphs.map(
                   /**
-                   * @returns One legal paragraph with shared retention and
-                   * email-link rendering.
+                   * @returns One legal paragraph with its email links.
                    */
                   (text) => (
                     <Paragraph text={text} key={text} />
@@ -245,9 +224,8 @@ const enLegalDocuments: Record<LegalKind, LegalDocument> = {
       {
         title: 'Retention and Security',
         paragraphs: [
-          'Links expire {retention} after creation. Administrators manually delete events ' +
-            'at least {retention} old and their responses and availability. Expired data ' +
-            'may remain until cleanup runs. Contact us for earlier deletion.',
+          'Events and their responses are kept for at least 12 months, until we delete them. ' +
+            'Contact us for earlier deletion.',
           'Support and security records are kept as needed for those purposes or by law. ' +
             'Provider backups and logs follow their rules. We use HTTPS, input checks, ' +
             'and abuse limits; links still allow shared editing.',
@@ -350,7 +328,7 @@ const zhLegalDocuments: Record<LegalKind, LegalDocument> = {
       {
         title: '保留期限和安全',
         paragraphs: [
-          '链接在创建 {retention} 后失效。管理员手动删除创建满 {retention} 的活动及其回复和空闲时间；过期数据可能保留至清理执行时。如需提前删除，请联系我们。',
+          '活动及其回复至少保留 12 个月，直到我们将其删除。如需提前删除，请联系我们。',
           '支持和安全记录按相关用途或法律要求保留；提供商的备份和日志遵循其规则。我们使用 HTTPS、输入检查和防滥用限制；活动链接仍允许共享编辑。',
         ],
       },

@@ -17,7 +17,6 @@
  *   403  sent from anywhere other than the Whenkin website; nothing changes
  *   404  unknown or malformed event or reply, or a reply of another event
  *   409  PUT with an old revision (someone saved in between), or a changed schedule
- *   410  the event has expired
  *
  * EDGE CASES AND SUSPECTED WEAK SPOTS
  *   - Like event creation, the name rules seem to be left to the database: an empty or too long
@@ -148,15 +147,6 @@ describe('POST /api/events/:id/responses: refused → nothing saved', () => {
     expect(res.status).toBe(404);
   });
 
-  test('expired event → 410', async () => {
-    const event = await insertEvent({ created_at: new Date('2020-01-01T00:00:00Z') });
-
-    const res = await api().post(`/api/events/${event.id}/responses`, reply);
-
-    expect(res.status).toBe(410);
-    expect(await storedReplies(event.id)).toEqual([]);
-  });
-
   test('sent from another website → 403', async () => {
     const event = await insertEvent();
 
@@ -284,18 +274,5 @@ describe('PUT /api/events/:id/responses/:responseId: refused → unchanged', () 
 
     expect(res.status).toBe(404);
     expect((await storedReplies(other.id))[0]).toMatchObject({ name: 'Other', revision: 1 });
-  });
-
-  test('expired event → 410, unchanged', async () => {
-    const event = await insertEvent({ created_at: new Date('2020-01-01T00:00:00Z') });
-    const existing = await insertResponse(event.id);
-
-    const res = await api().put(`/api/events/${event.id}/responses/${existing.id}`, {
-      ...reply,
-      revision: 1,
-    });
-
-    expect(res.status).toBe(410);
-    expect((await storedReplies(event.id))[0]).toMatchObject({ name: 'Grace', revision: 1 });
   });
 });

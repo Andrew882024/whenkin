@@ -11,7 +11,6 @@
  *   403         sent from anywhere other than the Whenkin website; nothing deleted
  *   404         unknown or malformed reply id, or a reply of another event
  *   409         the reply changed since the person looked at it, or the schedule changed
- *   410         the event has expired
  *
  * EDGE CASES AND SUSPECTED WEAK SPOTS
  *   - Anyone with the event link can delete anyone's reply; there is no ownership check.
@@ -109,18 +108,6 @@ describe('DELETE /api/events/:id/responses/:responseId: refused → nothing dele
 
     expect(res.status).toBe(404);
     expect(await remaining(other.id)).toEqual(['Other']);
-  });
-
-  test('expired event → 410', async () => {
-    const event = await insertEvent({ created_at: new Date('2020-01-01T00:00:00Z') });
-    const target = await insertResponse(event.id);
-
-    const res = await api().delete(`/api/events/${event.id}/responses/${target.id}`, {
-      revision: 1,
-    });
-
-    expect(res.status).toBe(410);
-    expect(await remaining(event.id)).toEqual(['Grace']);
   });
 
   test('sent from another website → 403', async () => {

@@ -9,7 +9,6 @@ import createEvent from './api/create-event.js';
 import getEvent from './api/get-event.js';
 import saveResponse from './api/save-response.js';
 import deleteResponse from './api/delete-response.js';
-import getRetention from './api/get-retention.js';
 
 /**
  * Options for API origin checks, proxy handling, and per-process write
@@ -55,7 +54,6 @@ export function createApp(prisma: PrismaClient, options: AppOptions = {}) {
   );
   // Keep the previous 128 KiB JSON-body limit, including clients without a content type.
   app.use(express.json({ limit: 131072 }));
-  app.get('/api/retention', getRetention(prisma));
   app.post('/api/events', createEvent(prisma));
   app.get('/api/events/:id', getEvent(prisma));
   app.post('/api/events/:id/responses', saveResponse(prisma));

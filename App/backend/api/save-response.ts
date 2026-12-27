@@ -12,7 +12,7 @@ type RouteParams = { id: string; responseId?: string };
 /**
  * Build the shared reply-saving handler. POST creates a record; PUT requires an
  * existing reply and its expected revision. Both paths replace availability
- * atomically, rechecking expiry and the schedule inside the write transaction.
+ * atomically, rechecking the schedule inside the write transaction.
  * @returns An Express handler returning the saved id and revision, with status
  * 201 for creation or 200 for updates. Invalid input and conflicts raise API errors.
  */

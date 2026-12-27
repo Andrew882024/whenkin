@@ -8,8 +8,8 @@
  *   - "Share Event" shows the event's own address; "Copy Event Link" copies exactly that and
  *     says "Link Copied".
  *   - Choosing 简体中文 switches the page to Chinese.
- *   - A link to an event that does not exist says "This event has expired or could not be
- *     found."; an unknown address says "That Page Is a Little Off-Grid."
+ *   - A link to an event that does not exist says "This event could not be found."; an unknown
+ *     address says "That Page Is a Little Off-Grid."
  *   - "How It Works", "Terms of Use" and "Privacy Policy" open their pages.
  *
  * EDGE CASES AND SUSPECTED WEAK SPOTS
@@ -67,9 +67,7 @@ test('choosing 简体中文 switches the page to Chinese', async ({ page }) => {
 test('a link to an event that does not exist', async ({ page }) => {
   await page.goto('/e/00000000-0000-4000-8000-000000000000');
 
-  await expect(
-    page.getByRole('heading', { name: 'This event has expired or could not be found.' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'This event could not be found.' })).toBeVisible();
 });
 
 test('an unknown address', async ({ page }) => {

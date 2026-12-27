@@ -68,9 +68,3 @@ model availability {
 
   @@index([response_id])
 }
-
-/// One row: how many calendar months events are kept after creation.
-model event_retention_config {
-  singleton Boolean @id @default(true)
-  months    Int
-}

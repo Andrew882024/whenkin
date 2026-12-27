@@ -2,15 +2,6 @@
 export const messages: Record<string, string> = {
   Menu: '菜单',
   'No shared free time yet.': '暂无共同空闲时段。',
-  month: '个月',
-  months: '个月',
-  year: '年',
-  years: '年',
-  'Links expire in {duration}': '链接将在 {duration}后失效',
-  'Event links are valid for {duration}.': '活动链接有效期为 {duration}。',
-  'the configured retention period': '当前配置的保留期限',
-  'Link expiry follows the retention policy.': '链接有效期以保留策略为准。',
-  'Expired events and their responses may be removed.': '过期活动及其回复可能已被清理。',
   'Highlight Everyone’s Free Times': '高亮全部共同空闲时间',
   'Cancel Highlight': '取消高亮',
   '{count} shared time period': '共 {count} 个共同空闲时段',
@@ -53,12 +44,9 @@ export const messages: Record<string, string> = {
   Everyone: '所有人',
   'Use Event’s Zone': '使用活动时区',
 
-  'This event has expired.': '此活动已过期。',
-  'This event link has expired.': '此活动链接已过期。',
-  'This event has expired or could not be found.': '活动已过期或无法找到。',
   'Check the link with your organizer, or create a new event.':
     '请向组织者确认链接，或新建一个活动。',
-  'This event could not be found. It may have expired.': '找不到此活动，可能已过期。',
+  'This event could not be found.': '找不到此活动。',
 
   Month: '月份',
   Year: '年份',

@@ -10,9 +10,7 @@ export function renderPage(
 ) {
   return render(
     <LanguageProvider initialLanguage={language}>
-      <SiteLayout showNewEvent={eventPage} showEventExpiry>
-        {ui}
-      </SiteLayout>
+      <SiteLayout showNewEvent={eventPage}>{ui}</SiteLayout>
     </LanguageProvider>,
   );
 }

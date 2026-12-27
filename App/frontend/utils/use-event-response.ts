@@ -9,8 +9,6 @@ import type { SlotInspection } from '../components/shared/SlotDetails';
 import { useNotice } from './use-notice';
 import { useEventSync } from './use-event-sync';
 
-const EVENT_EXPIRED_MESSAGE = 'This event has expired.';
-
 /**
  * React Hook for one event's reply editor, manual saving, switching, and deletion.
  * These actions share a draft so switching people cannot save to the wrong reply.
@@ -37,8 +35,8 @@ export function useEventResponse(id: string) {
   const { notice, notify, notifyRequired, dismissNotice } = useNotice();
   const nameInput = useRef<HTMLInputElement>(null);
   const [error, setError] = useState('');
-  const [unavailableReason, setUnavailableReason] = useState<'expired' | 'missing' | null>(null);
-  const unavailable = unavailableReason !== null;
+  // True once the server says this link matches no event, for example after it was deleted.
+  const [unavailable, setUnavailable] = useState(false);
   // "dirty" means local edits still need saving; "error" waits for a retry.
   const [saveState, setSaveState] = useState<'saved' | 'dirty' | 'saving' | 'error'>('saved');
   const [view, setView] = useState<'personal' | 'group'>('personal');
@@ -128,16 +126,15 @@ export function useEventResponse(id: string) {
 
   const hasEvent = event !== null && !unavailable;
 
-  /** Stop editing when the event is expired or missing. */
-  const expire = useCallback((reason: 'expired' | 'missing' = 'expired') => {
-    setUnavailableReason(reason);
+  /** Stop editing when the server says the event does not exist. */
+  const markMissing = useCallback(() => {
+    setUnavailable(true);
     eventRef.current = null;
     dirtyRef.current = false;
     setSaveState('saved');
-    setError(EVENT_EXPIRED_MESSAGE);
   }, []);
 
-  useEventSync({ event, hasEvent, load, applyEvent, expire, setError, setUnavailableReason });
+  useEventSync({ hasEvent, load, applyEvent, markMissing, setError });
 
   /** Reveal the name field before showing the editing reminder. */
   function requestEditing() {
@@ -251,10 +248,6 @@ export function useEventResponse(id: string) {
         return false;
       }
     } catch (e) {
-      if (e instanceof ApiError && e.status === 410) {
-        expire();
-        return false;
-      }
       setError(
         e instanceof Error
           ? e.message
@@ -346,8 +339,8 @@ export function useEventResponse(id: string) {
       );
       nameInput.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     } catch (error) {
-      if (error instanceof ApiError && (error.status === 410 || error.status === 404)) {
-        expire(error.status === 404 ? 'missing' : 'expired');
+      if (error instanceof ApiError && error.status === 404) {
+        markMissing();
       } else {
         setError(error instanceof Error ? error.message : 'Could not load this event.');
       }
@@ -438,21 +431,17 @@ export function useEventResponse(id: string) {
         setError('Response deleted. Results will refresh shortly.');
         return true;
       }
-      if (error instanceof ApiError && error.status === 410) {
-        expire();
-      } else {
-        const message =
-          error instanceof Error
-            ? error.message
-            : 'Could not delete this response. Please try again.';
-        setError(message);
-        notify(message, anchor);
-        if (error instanceof ApiError && error.status === 409) {
-          try {
-            applyEvent(await load());
-          } catch {
-            /* The next refresh can retry. */
-          }
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'Could not delete this response. Please try again.';
+      setError(message);
+      notify(message, anchor);
+      if (error instanceof ApiError && error.status === 409) {
+        try {
+          applyEvent(await load());
+        } catch {
+          /* The next refresh can retry. */
         }
       }
       return false;
@@ -475,7 +464,6 @@ export function useEventResponse(id: string) {
     notice,
     nameInput,
     error,
-    unavailableReason,
     unavailable,
     saveState,
     view,

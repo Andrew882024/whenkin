@@ -46,18 +46,14 @@ erDiagram
     timestamp starts_at
     timestamp ends_at
   }
-  event_retention_config {
-    bool singleton
-    int months
-  }
 ```
 
 All times are stored as exact moments in UTC.
 
 ### `events`: one row per event an organizer created
 
-Created once and never changed afterwards, except `write_revision`. Never deleted, even after it
-expires.
+Created once and never changed afterwards, except `write_revision`. Never deleted by the app, and
+never expires.
 
 | Column              | What it is for                                                                                                                                                  | Rules                                                                          |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
@@ -69,7 +65,7 @@ expires.
 | `slot_minutes`      | How long one block of the grid is.                                                                                                                              | 30 for every new event; 15 only for events made by an older version of the app |
 | `schedule_revision` | Version of the offered times. Every answer sends it back, and is refused if it differs.                                                                         | always 1: nothing changes it                                                   |
 | `write_revision`    | Goes up by 1 on every answer saved or deleted. Bumping it locks the event's row, so two writes to one event happen one after the other, never at the same time. |                                                                                |
-| `created_at`        | When the event was created. The event expires a fixed number of months after this (see `event_retention_config`).                                               |                                                                                |
+| `created_at`        | When the event was created.                                                                                                                                     |                                                                                |
 
 ### `event_windows`: the times an event offers, one row per day
 
@@ -104,15 +100,6 @@ Each stretch of free time is one row. A save replaces all of a person's rows.
 | `id`                   | The row's identity.      |                 |
 | `response_id`          | Whose free time this is. |                 |
 | `starts_at`, `ends_at` | The free stretch.        | end after start |
-
-### `event_retention_config`: how long events last
-
-Exactly one row for the whole site. The site has no screen for it; it is changed in the database.
-
-| Column      | What it is for                                                                                                                              | Rules                    |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| `singleton` | Always `true`; it only makes a second row impossible.                                                                                       |                          |
-| `months`    | How many months after creation an event expires. After that, every request for the event is refused as expired, but the event stays stored. | 1–1200; 12 to begin with |
 
 ## 2. Everything a person can do
 
@@ -169,26 +156,25 @@ flowchart TD
   e2 -- yes --> DB1["DB1 · events: +1 row · event_windows: +1 row per day · the page opens /e/&lt;id&gt;"]:::change
 
   %% Server: answers and deletes
-  a1{"Event exists and has not expired?"}
-  a1 -- "no such event" --> X12["X12 · This event could not be found. It may have expired"]:::nothing
-  a1 -- expired --> X13["X13 · Page switches to: This event link has expired"]:::nothing
+  a1{"Event exists?"}
+  a1 -- no --> X12["X12 · This event could not be found"]:::nothing
   a1 -- yes --> a2{"Changing or deleting an existing answer: does it exist in this event?"}
-  a2 -- "no, delete" --> X14["X14 · Page reloads; if the answer is gone, it is shown as deleted"]:::nothing
-  a2 -- "no, save" --> X15["X15 · This response could not be found. Refresh the group and try again"]:::nothing
+  a2 -- "no, delete" --> X13["X13 · Page reloads; if the answer is gone, it is shown as deleted"]:::nothing
+  a2 -- "no, save" --> X14["X14 · This response could not be found. Refresh the group and try again"]:::nothing
   a2 -- "yes, or a new answer" --> a3{"Time zone known? Version sent for a change or delete? Free times readable?"}
-  a3 -- no --> X16["X16 · Please choose a valid time zone / Please reload this response / The information could not be read"]:::nothing
+  a3 -- no --> X15["X15 · Please choose a valid time zone / Please reload this response / The information could not be read"]:::nothing
   a3 -- yes --> a4{"Same schedule version as the event? (always 1)"}
-  a4 -- no --> X17["X17 · The event schedule changed. Reload before saving your changes"]:::nothing
+  a4 -- no --> X16["X16 · The event schedule changed. Reload before saving your changes"]:::nothing
   a4 -- yes --> a5{"Changing or deleting: answer still at the version the page started from?"}
-  a5 -- "no, someone else changed it" --> X18["X18 · This response changed: select the person again before saving, or review it before deleting · saving blocked until they do"]:::nothing
+  a5 -- "no, someone else changed it" --> X17["X17 · This response changed: select the person again before saving, or review it before deleting · saving blocked until they do"]:::nothing
   a5 -- "yes, or a new answer" --> a6{"Database accepts it?"}
-  a6 -- "no: name empty or too long, a stretch ending before it starts" --> X19["X19 · Broken: Your change could not be saved. Please try again in a moment"]:::nothing
+  a6 -- "no: name empty or too long, a stretch ending before it starts" --> X18["X18 · Broken: Your change could not be saved. Please try again in a moment"]:::nothing
   a6 -- "yes, new answer" --> DB2["DB2 · responses: +1 row, revision 1 · availability: +1 row per free stretch · events.write_revision +1"]:::change
   a6 -- "yes, changed answer" --> DB3["DB3 · responses: name replaced, revision +1, updated_at now · availability: all of this person's rows replaced · events.write_revision +1"]:::change
   a6 -- "yes, delete" --> DB4["DB4 · responses: −1 row · availability: that person's rows removed · events.write_revision +1"]:::change
 ```
 
-One more ending applies to every request: **X20 · no answer from the server within 12 seconds**. The
+One more ending applies to every request: **X19 · no answer from the server within 12 seconds**. The
 page says "We couldn't reach Whenkin. Please check your connection and try again", keeps what was
 typed, and nothing is changed.
 
@@ -197,11 +183,10 @@ typed, and nothing is changed.
 These never change the database:
 
 - **Opening an event link** shows the event, its answers and the times when everyone is free. A link
-  to no event shows "could not be found"; an expired one shows "This event link has expired". While
-  open, the page reloads the event every 10 seconds and whenever the window comes back into focus.
+  to no event, for example one that was deleted, shows "This event could not be found." While open,
+  the page reloads the event every 10 seconds and whenever the window comes back into focus.
 - **Edit &lt;name&gt;** loads that person's answer into the form. If the form has unsaved changes,
   it refuses: "Save your changes before switching responses."
-- **The home page** asks how long events last.
 - **The time zone and language pickers, Share Event and the group view** only change what this
   browser shows.
 
@@ -211,12 +196,13 @@ Decided on 2026-12-27:
 
 - **Requests from outside the website are not our concern.** Anything only a request made outside
   the website can trigger is left as it is. That covers wrong input getting "broken, try again in a
-  moment" (X11, X19) instead of a reason, and wrong input being stored: an event with no days, more
+  moment" (X11, X18) instead of a reason, and wrong input being stored: an event with no days, more
   than 31 days, a day in the past, the same day twice, weekday 0 or 8, an unknown time zone on a
   weekly event, and free time outside the offered times or off the half-hour grid. The website's own
   checks prevent all of these. If the website itself can trigger one, it is a bug.
-- **`events.schedule_revision` stays**, even though it is always 1 and X17 can never happen.
-- **Expired events are not deleted.** They stay in the database; every request for them is refused.
+- **`events.schedule_revision` stays**, even though it is always 1 and X16 can never happen.
+- **Events never expire.** They stay in the database until someone deletes them there; a link to a
+  deleted event finds nothing. The Privacy Policy promises at least 12 months.
 - **`events.organizer_name` was removed**: the site never asked for it, so it was always empty.
 
 Known problems:

@@ -33,11 +33,7 @@ export default function App() {
       : `Whenkin — ${t('Find Your Shared Time.')}`;
   }, [language, legalKind]);
   return (
-    <SiteLayout
-      showNewEvent={!!eventId}
-      showFooterTagline={route.kind !== 'home'}
-      showEventExpiry={route.kind === 'home' || !!eventId}
-    >
+    <SiteLayout showNewEvent={!!eventId} showFooterTagline={route.kind !== 'home'}>
       {eventId ? (
         <EventPage key={eventId} id={eventId} />
       ) : route.kind === 'home' ? (

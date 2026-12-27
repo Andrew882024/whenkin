@@ -39,7 +39,6 @@ export default function EventPage({ id }: { id: string }) {
     notice,
     nameInput,
     error,
-    unavailableReason,
     unavailable,
     view,
     inspection,
@@ -88,10 +87,10 @@ export default function EventPage({ id }: { id: string }) {
     () => (event?.schedule_mode === 'weekdays' ? projectWeekly(event, zone) : null),
     [event, zone],
   );
-  if (unavailableReason) {
-    return <EventUnavailablePage reason={unavailableReason} />;
+  if (unavailable) {
+    return <EventUnavailablePage />;
   }
-  if (!event || unavailable) {
+  if (!event) {
     return (
       <main className="loading-page">
         {error ? (

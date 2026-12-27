@@ -24,7 +24,7 @@ function weekdayDate(day: number) {
 export class Problem extends Error {
   /** Keep the HTTP status alongside the safe validation message. */
   constructor(
-    public status: 400 | 403 | 404 | 409 | 410 | 413 | 429 | 503,
+    public status: 400 | 403 | 404 | 409 | 413 | 429 | 503,
     message: string,
   ) {
     super(message);

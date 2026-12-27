@@ -1,29 +1,16 @@
 import { useLanguage } from '../i18n/LanguageProvider';
-import EventLimits from '../components/EventLimits';
 
 /**
- * Recovery page component for an expired or missing event link. Missing
- * records may have been cleaned up, so do not claim expiry is certain.
- * @returns An explanation with a create-event action and retention-policy
- * links.
+ * Page shown when an event link matches no event, for example after it was deleted.
+ * @returns An explanation with a create-event action and policy links.
  */
-export default function EventUnavailablePage({ reason }: { reason: 'expired' | 'missing' }) {
+export default function EventUnavailablePage() {
   const { t } = useLanguage();
   return (
     <main className="event-unavailable-page">
       <section className="event-unavailable-card" aria-labelledby="event-unavailable-title">
-        <h1 id="event-unavailable-title">
-          {t(
-            reason === 'expired'
-              ? 'This event link has expired.'
-              : 'This event has expired or could not be found.',
-          )}
-        </h1>
-        <EventLimits variant="validity" />
-        <p>{t('Expired events and their responses may be removed.')}</p>
-        {reason === 'missing' && (
-          <p>{t('Check the link with your organizer, or create a new event.')}</p>
-        )}
+        <h1 id="event-unavailable-title">{t('This event could not be found.')}</h1>
+        <p>{t('Check the link with your organizer, or create a new event.')}</p>
         <a href="/" className="button primary">
           {t('Create an Event')}
         </a>
