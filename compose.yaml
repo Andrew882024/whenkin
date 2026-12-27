@@ -61,8 +61,7 @@ services:
     ports:
       - "127.0.0.1:${APP_PORT:-3000}:8080"
     depends_on:
-      app:
-        condition: service_healthy
+      - app
     restart: unless-stopped
 
 volumes:

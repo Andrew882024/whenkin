@@ -24,11 +24,8 @@ COPY --from=build /app/dist/node ./dist/node
 # The migrate service runs prisma migrate deploy from this same image.
 COPY App/backend/db/prisma.config.ts App/backend/db/schema.prisma ./App/backend/db/
 COPY App/backend/db/migrations ./App/backend/db/migrations
-COPY App/backend/tools ./App/backend/tools
 USER node
 EXPOSE 3000
-HEALTHCHECK --interval=15s --timeout=5s --start-period=15s --retries=5 \
-  CMD node App/backend/tools/healthcheck.js
 CMD ["node", "dist/node/backend/server.js"]
 
 # The frontend: Nginx sends the built files and forwards /api to the app service.
@@ -37,5 +34,3 @@ COPY infra/nginx/site.conf /etc/nginx/conf.d/default.conf
 COPY infra/nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /app/dist/client /srv/whenkin
 EXPOSE 8080
-HEALTHCHECK --interval=15s --timeout=5s --start-period=5s --retries=5 \
-  CMD wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1
