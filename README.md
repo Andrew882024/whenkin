@@ -40,7 +40,6 @@ pnpm skips `prisma generate` when nothing needs installing, so after pulling a s
 | `pnpm check`                        | TypeScript check                       |
 | `pnpm lint`                         | ESLint                                 |
 | `pnpm format` / `pnpm format:check` | Format source / check formatting       |
-| `pnpm check:lines`                  | Enforce the 100-character line limit   |
 | `pnpm build` / `pnpm start`         | Build, then run the built API on :3000 |
 | `pnpm db:migrate`                   | Apply pending Prisma migrations        |
 
