@@ -3,9 +3,10 @@
 Whenkin is a database plus the decisions that change it. This page shows both:
 
 1. **The database:** every table and what it is for.
-2. **Everything a person can do:** one graph of every path, from a click to where it ends. A path
+2. **Everything a person can do:** one graph of every change, from a click to where it ends. A path
    ends either in a **change to the database** (green) or in **nothing changed** (red), with what
-   the person sees.
+   the person sees. A second graph follows an address to what it shows, and a table says where each
+   stored value appears on screen.
 3. **The boxes:** the app split into 10 boxes, from the address a person types to the database. Each
    box has an input, the decisions it makes, an output, and what it changes in the database.
 4. **Decisions and known problems.**
@@ -183,20 +184,62 @@ One more ending applies to every request: **X19 · no answer from the server wit
 page says "We couldn't reach Whenkin. Please check your connection and try again", keeps what was
 typed, and nothing is changed.
 
-### What only reads
+### Looking: what each address shows
 
-These never change the database:
+Typing or clicking an address never changes the database. This graph follows an address from the
+browser to what ends up on screen. Each ending has a label `R1`–`R6`, like the `X` and `DB` labels
+above.
 
-- **Typing or clicking an address** picks a page (box 1). Only an event address asks the server for
-  anything.
-- **Opening an event link** shows the event, its answers and the times when everyone is free (boxes
-  3 and 8). A link to no event, for example one that was deleted, shows "This event could not be
-  found." While open, the page reloads the event every 10 seconds and whenever the window comes back
-  into focus.
-- **Edit &lt;name&gt;** loads that person's answer into the form. If the form has unsaved changes,
-  it refuses: "Save your changes before switching responses."
-- **The time zone and language pickers, Share Event and the group view** only change what this
-  browser shows.
+```mermaid
+flowchart TD
+  classDef shown fill:#e3ecff,stroke:#3557c4,color:#000
+  classDef nothing fill:#fde0e0,stroke:#c62828,color:#000
+  classDef action fill:#e3ecff,stroke:#3557c4,color:#000
+  classDef db fill:#d8f5d8,stroke:#2e7d32,color:#000
+
+  url(["Person types or clicks an address"]):::action --> n1{"Nginx: which address?"}
+  n1 -- "/" --> R1["R1 · Create page · reads nothing from the database"]:::shown
+  n1 -- "/how-it-works, /terms, /privacy" --> R2["R2 · Info page · fixed text · reads nothing"]:::shown
+  n1 -- "anything else, including /e/ followed by something that is not an id" --> R3["R3 · Status 404 · That Page Is a Little Off-Grid. · Create an Event button"]:::nothing
+  n1 -- "/e/&lt;id&gt;" --> load["Page shows: Finding your shared time… · asks the server for /api/events/&lt;id&gt;"]
+  load --> found{"Server: is there an events row with this id?"}
+  found -- "no" --> R4["R4 · This event could not be found. · Create an Event button"]:::nothing
+  found -- "no answer, or a server error" --> R5["R5 · We Couldn't Open That Event. · the message · Back to Home"]:::nothing
+  found -- "yes" --> read[("Server reads: the events row · its event_windows · its responses · their availability · then works out when everyone is free")]:::db
+  read --> R6["R6 · The event page, filled in as the table below shows"]:::shown
+  R6 --> again["Every 10 seconds, and when the tab comes back into view, the page asks again"]
+  again --> found
+```
+
+When the page asks again (the loop at the bottom): if the event is gone, the page switches to R4. If
+there is no answer or a server error, it keeps showing what it had and tries again later.
+
+**What R6 shows, and where it comes from.** On a wide screen the page has a large card on the left
+and a sidebar on the right; on a narrow screen the sidebar moves below the card.
+
+| On screen                                                                                                                    | Where                                                                                                     | Comes from                                                                                                                                       |
+| ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The event name                                                                                                               | Top of the left card, as the heading                                                                      | `events.title`                                                                                                                                   |
+| The note                                                                                                                     | Under the name; left out when empty                                                                       | `events.description`                                                                                                                             |
+| One column per offered day, headed like "Wed, Mar 10"                                                                        | The grid in the left card; 7 days at a time (3 on a narrow screen), with Previous days / Next days arrows | `event_windows`, shown in the time zone picker's zone, which starts as the computer's own                                                        |
+| For a weekly event, one column per offered weekday, headed like "Mon", and "Week" in the corner                              | Same place                                                                                                | `event_windows` on the made-up week; the hours are moved from the organizer's zone (`events.timezone`, at `events.created_at`) to the zone shown |
+| One row per block of time, 30 minutes each (15 for old events); blocks a day does not offer are greyed out                   | The grid's rows                                                                                           | `events.slot_minutes` and `event_windows`                                                                                                        |
+| **Your Availability** (the view shown first): the blocks marked in this browser                                              | The grid                                                                                                  | Nothing is loaded until the person marks blocks or clicks Edit &lt;name&gt;, which fills it from that answer's `availability`                    |
+| **Group Availability**: each block shaded by how many people are free, with a scale from 0 to "N Available"                  | The grid, after clicking Group Availability                                                               | All `availability` rows; N is the number of `responses`                                                                                          |
+| "Availability at This Time": "2 of 3 available" and each person, free or not                                                 | A panel by the block, when hovering over or tapping a block in Group Availability                         | `responses.name` and their `availability`                                                                                                        |
+| "Responders N", then one row per answer: an initial, the name, the time zone's city, and Edit and Delete buttons             | The sidebar, top                                                                                          | `responses.name`, `responses.timezone`; least recently saved first (`responses.updated_at`)                                                      |
+| "When Everyone Is Free": "N shared time periods" and a Highlight Everyone's Free Times button, or "No shared free time yet." | The sidebar, under the responders                                                                         | The server's calculation from `event_windows` and `availability`                                                                                 |
+| The shared periods, outlined                                                                                                 | The grid, after clicking Highlight Everyone's Free Times (it switches to Group Availability)              | The same calculation                                                                                                                             |
+| The event's address, with a Copy Event Link button                                                                           | A dialog, from the Share Event button at the top of the page                                              | `events.id`                                                                                                                                      |
+
+Read but never shown: `events.schedule_revision` and each answer's `revision` (only sent back when
+saving or deleting). Never sent to the browser at all: `events.write_revision`, and the `id` columns
+of `event_windows` and `availability`.
+
+Other things that only change this browser's screen: **Edit &lt;name&gt;** loads that person's
+answer into the form (if the form has unsaved changes, it refuses: "Save your changes before
+switching responses."); the **time zone picker** re-draws every time in another zone; the **language
+picker** switches between English and Chinese.
 
 ## 3. The boxes
 
