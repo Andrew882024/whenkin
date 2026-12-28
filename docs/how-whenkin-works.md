@@ -198,7 +198,7 @@ flowchart TD
   classDef db fill:#d8f5d8,stroke:#2e7d32,color:#000
 
   url(["Person types or clicks an address"]):::action --> n1{"Nginx: which address?"}
-  n1 -- "/" --> R1["R1 · Create page · reads nothing from the database"]:::shown
+  n1 -- "/" --> R1["R1 · Create event page · reads nothing from the database"]:::shown
   n1 -- "/how-it-works, /terms, /privacy" --> R2["R2 · Info page · fixed text · reads nothing"]:::shown
   n1 -- "anything else, including /e/ followed by something that is not an id" --> R3["R3 · Status 404 · That Page Is a Little Off-Grid. · Create an Event button"]:::nothing
   n1 -- "/e/&lt;id&gt;" --> load["Page shows: Finding your shared time… · asks the server for /api/events/&lt;id&gt;"]
@@ -253,7 +253,7 @@ flowchart TD
   classDef db fill:#d8f5d8,stroke:#2e7d32,color:#000
 
   person(["Person"]) -- "types or clicks an address" --> B1["1 · Address → page"]:::browser
-  B1 -- "/" --> B2["2 · Create page"]:::browser
+  B1 -- "/" --> B2["2 · Create event page"]:::browser
   B1 -- "/e/&lt;id&gt;" --> B3["3 · Event page"]:::browser
   B1 -- "/how-it-works, /terms, /privacy" --> B4["4 · Info pages"]:::browser
   B2 -- "create" --> B5["5 · Request sender"]:::browser
@@ -280,7 +280,7 @@ Code: `infra/nginx/site.conf`, `App/frontend/utils/routes.ts`, `App/frontend/App
 
 | Address             | Example                                   | Out: what shows                                                | Status |
 | ------------------- | ----------------------------------------- | -------------------------------------------------------------- | ------ |
-| `/`                 | `/`                                       | The create page (box 2)                                        | 200    |
+| `/`                 | `/`                                       | The Create event page (box 2)                                  | 200    |
 | `/e/` + an event id | `/e/3f2b8c1e-9d4a-4c55-8e2f-1a2b3c4d5e6f` | That event's page (box 3)                                      | 200    |
 | `/how-it-works`     | `/how-it-works`                           | How It Works (box 4)                                           | 200    |
 | `/terms`            | `/terms`                                  | Terms of Use (box 4)                                           | 200    |
@@ -297,34 +297,108 @@ in English; the language picker switches to Chinese, but the choice is forgotten
 
 **Database:** nothing. Box 1 never asks the server.
 
-### Box 2 · Create page
+### Box 2 · Create event page
 
-Code: `App/frontend/pages/CreateEventPage.tsx` and the pickers it uses
+Code: `App/frontend/pages/CreateEventPage.tsx`, `App/frontend/components/SchedulePicker/`,
+`App/frontend/components/TimeRangePicker.tsx`, `App/frontend/components/TimezonePicker.tsx`
 
-**In:** the form, then a click on **Create Event & Get a Link** (or Enter in Event Name).
+Shown at `/`. The organizer fills in a form and clicks one button, which sends one request. Nothing
+is kept in the browser: reloading the page empties the form.
 
-| Field                                  | What it is                                                                                  | Example                          | Limits                                                 |
-| -------------------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------ |
-| Event Name                             | The event's name. It becomes the heading of the event page.                                 | `Team lunch`                     | Required. Typing stops at 100 characters.              |
-| Add a Note (optional)                  | A link that opens a text box. The note is shown under the name on the event page.           | `Bring your own food`            | Typing stops at 1000 characters.                       |
-| Specific Dates / Days of the Week      | Two tabs: real calendar days, or a typical week.                                            | Specific Dates                   |                                                        |
-| The calendar (Specific Dates)          | Click a day to pick it, again to unpick it. Arrows change the month; the year can be typed. | 10 and 12 January 2027           | Today or later. Up to 31 days; more clicks do nothing. |
-| The weekday buttons (Days of the Week) | Monday to Sunday, each on or off.                                                           | Monday and Wednesday             |                                                        |
-| From / Until                           | The hours offered on every picked day, in half-hour steps.                                  | 9:00 AM to 6:00 PM (the default) | Until can be "Midnight (next day)".                    |
-| Time zone                              | The zone the hours are in. A button opens a search by city.                                 | New York                         | Starts as the computer's own zone.                     |
+#### What the page holds
 
-**Decides,** in this order, when Create is clicked:
+| Item                           | Starts as                        | Changed by                                     |
+| ------------------------------ | -------------------------------- | ---------------------------------------------- |
+| Event name                     | empty                            | the Event Name box                             |
+| Note                           | none, and the note box is hidden | Add a Note, then the note box                  |
+| Kind of schedule               | Specific Dates                   | the Specific Dates / Days of the Week tabs     |
+| Picked calendar days           | none                             | the calendar                                   |
+| Picked weekdays                | none                             | the weekday buttons                            |
+| From and Until                 | 9:00 AM and 6:00 PM              | the From and Until lists                       |
+| Time zone                      | the computer's own               | the time zone button                           |
+| The month the calendar shows   | this month                       | the calendar's arrows, month list and year box |
+| A red message above the button | none                             | the Create button, and the rules below         |
+| Busy                           | no                               | the Create button, until the server answers    |
+
+#### Each control
+
+**Event Name**, a text box.
+
+- Any text; typing stops at 100 characters. Example: `Team lunch`.
+- It becomes the heading of the event page. The server removes spaces at both ends.
+- Typing hides the "Enter an event name before creating your event." reminder if it is showing.
+- Pressing Enter here is the same as clicking Create.
+
+**Add a Note**, a link under Event Name.
+
+- Clicking it replaces the link with a "Note (optional)" text box. The box cannot be hidden again;
+  leaving it empty means no note.
+- Up to 1000 characters; Enter starts a new line. Example: `Bring your own food`.
+- It is shown under the name on the event page.
+
+**Specific Dates / Days of the Week**, two tabs. Exactly one is active; it starts on Specific Dates.
+
+- Specific Dates shows the calendar; Days of the Week shows seven weekday buttons. Never both at
+  once.
+- Each tab keeps its own picks. Pick 10 and 12 January, switch to Days of the Week, pick Monday,
+  switch back: 10 and 12 January are still picked.
+- Switching removes the red message, whatever it was.
+- Only the active tab's picks make the event. (The page sends both lists; the server reads only the
+  active one.)
+
+**The calendar**, on the Specific Dates tab.
+
+- It shows one month as whole weeks, Sunday first. Days of the neighbouring months that fill the
+  first and last week can be picked too.
+- Click a day to pick it, click it again to unpick it.
+- Days before today, where "today" is in the chosen time zone, are greyed out and cannot be clicked.
+- At most 31 days. With 31 picked, clicking another day does nothing and shows nothing.
+- Picking a day removes the "Choose at least one date on the calendar." message.
+- The month changes with the Previous / Next month arrows, a month list and a year box. The arrows
+  stop at January 2026 and December 9999. The year box takes 2026 to 9999; any other number shows
+  "Choose a year from 2026 to 9999." when leaving the box or pressing Enter, and the calendar stays
+  on its month. Escape puts back the shown year. Changing the month never changes the picks.
+
+**The weekday buttons**, on the Days of the Week tab.
+
+- Monday to Sunday, each on or off, any number of them.
+- Picking one removes the "Choose at least one day of the week." message.
+
+**From and Until**, two lists of times in half-hour steps.
+
+- From: 12:00 AM to 11:30 PM. Until: 12:30 AM to 11:30 PM, then "Midnight (next day)".
+- The same hours are offered on every picked day or weekday.
+- Nothing stops choosing an Until before From; that is only checked on Create. Changing them does
+  not remove the "Choose an end time after the start time." message; the next Create does.
+
+**The time zone button**, which shows the city and its offset, for example "New York GMT-5".
+
+- It opens a menu: a search box, a list, and a Use Device Time Zone button. With the search empty,
+  the list has the current zone and 11 common ones. Typing searches city names, zone names and some
+  nicknames in English, Chinese and Spanish ("Pacific Time", "北京"), up to 70 matches, or says "No
+  time zones found. Try a nearby major city." Picking one closes the menu.
+- It says which zone From and Until are in: 9:00 AM in New York and 9:00 AM in Tokyo are different
+  moments.
+- It also decides what "today" is on the calendar. Days already picked stay picked, even if the new
+  zone makes them past.
+
+**Create Event & Get a Link**, the button at the bottom. It first removes the red message, then
+checks, in this order:
 
 1. Event Name empty, or only spaces → the page scrolls to Event Name, puts the cursor in it and
-   shows "Enter an event name before creating your event." Nothing is sent. (X1)
-2. No day picked → "Choose at least one date on the calendar.", or for a weekly event "Choose at
+   shows "Enter an event name before creating your event." next to it. Nothing is sent. (X1)
+2. The active tab has nothing picked → "Choose at least one date on the calendar." or "Choose at
    least one day of the week." Nothing is sent. (X2)
 3. Until not later than From → "Choose an end time after the start time." Nothing is sent. (X3)
-4. Otherwise the button shows "Creating your event…", is disabled, and the form is sent.
+4. Otherwise the button shows "Creating your event…" and is disabled, so a double click still sends
+   one request, and the form is sent.
 
 The labels in brackets, like (X1), are the same endings in the graph in section 2.
 
-**Out:** one request, `POST /api/events`. For the example above:
+#### What it sends
+
+One request, `POST /api/events`. For `Team lunch` with the note, 10 and 12 January 2027, 9:00 AM to
+6:00 PM, New York:
 
 ```json
 {
@@ -339,12 +413,14 @@ The labels in brackets, like (X1), are the same endings in the graph in section 
 }
 ```
 
-A weekly event on Monday and Wednesday sends `"schedule_mode": "weekdays"` and `"weekdays": [1, 3]`
-(1 is Monday, 7 is Sunday). Midnight as the end is `"endTime": "24:00"`.
+- The name and the note are sent exactly as typed; without a note, `"description": ""`.
+- `dates` and `weekdays` are both sent, whichever tab is active. Days of the Week with Monday and
+  Wednesday sends `"schedule_mode": "weekdays"` and `"weekdays": [1, 3]` (1 is Monday, 7 is Sunday).
+- Times are clock times in the chosen zone, not converted. Midnight (next day) is `"24:00"`.
 
 | The server answers                                                                               | The page shows                                                                      |
 | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| `201 { "id": "3f2b8c1e-…" }`                                                                     | Opens `/e/3f2b8c1e-…` (box 1, then box 3)                                           |
+| `201 { "id": "3f2b8c1e-…" }`                                                                     | The browser opens `/e/3f2b8c1e-…` (box 1, then box 3)                               |
 | A refusal with a reason, such as "Too many changes at once. Please wait a minute and try again." | The reason in red above the button. The form is kept; Create works again.           |
 | Nothing within 12 seconds                                                                        | "We couldn't reach Whenkin. Please check your connection and try again." Form kept. |
 
