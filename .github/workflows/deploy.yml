@@ -29,7 +29,13 @@ jobs:
           ssh-keyscan "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
 
       - name: Deploy on the server
+        env:
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          PUBLIC_ORIGIN: ${{ secrets.PUBLIC_ORIGIN }}
         run: |
+          # Write ~/whenkin/.env from the GitHub secrets; only the ubuntu user can read it
+          printf 'DB_PASSWORD=%s\nPUBLIC_ORIGIN=%s\n' "$DB_PASSWORD" "$PUBLIC_ORIGIN" \
+            | ssh "$SERVER" 'mkdir -p whenkin && umask 077 && cat > whenkin/.env'
           scp compose.yaml "$SERVER":whenkin/compose.yaml
           echo "${{ secrets.GITHUB_TOKEN }}" | ssh "$SERVER" docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           ssh "$SERVER" bash -s <<'EOF'
