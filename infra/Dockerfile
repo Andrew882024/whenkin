@@ -4,7 +4,7 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends openssl \
   && rm -rf /var/lib/apt/lists/*
 RUN npm install --global pnpm@11.25.0
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # Installing runs prisma generate, which reads the Prisma config and schema.
 COPY App/backend/db/prisma.config.ts App/backend/db/schema.prisma ./App/backend/db/
 RUN pnpm install --frozen-lockfile

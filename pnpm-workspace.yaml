@@ -5,8 +5,6 @@ allowBuilds:
   '@prisma/engines': true
   esbuild: true
   prisma: true
-  sharp: true
-  workerd: true
 minimumReleaseAge: 10080
 strictDepBuilds: true
 # Dependency installation is explicit; running a command should not reinstall packages.

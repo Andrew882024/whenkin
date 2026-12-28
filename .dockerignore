@@ -6,11 +6,4 @@ App/backend/db/generated
 .env.*
 !.env.example
 .dev.vars*
-.qa-cache
-.sites-runtime
-.wrangler
-.vinext
-.next
-outputs
-work
 *.pem
