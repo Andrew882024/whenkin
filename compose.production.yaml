@@ -1,6 +1,0 @@
-# Use together with compose.yaml on a server whose reverse proxy forwards DOMAIN to APP_PORT.
-services:
-  app:
-    environment:
-      PUBLIC_ORIGIN: https://${DOMAIN:?Set DOMAIN in .env}
-      TRUST_PROXY: "true"

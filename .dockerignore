@@ -1,9 +1,0 @@
-node_modules
-dist
-App/backend/db/generated
-.git
-.env
-.env.*
-!.env.example
-.dev.vars*
-*.pem
