@@ -20,9 +20,6 @@ next-env.d.ts
 
 # Test output
 /coverage/
-/.vitest/
-/test-results/
-/playwright-report/
 
 # Package-manager logs
 npm-debug.log*

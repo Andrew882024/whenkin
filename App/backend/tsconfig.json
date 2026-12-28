@@ -10,5 +10,5 @@
     "types": ["node"]
   },
   "include": ["**/*.ts"],
-  "exclude": ["tools", "test", "**/*.test.ts", "node_modules", "db/prisma.config.ts"]
+  "exclude": ["tools", "node_modules", "db/prisma.config.ts"]
 }

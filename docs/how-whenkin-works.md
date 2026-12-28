@@ -12,7 +12,7 @@ Whenkin is a database plus the decisions that change it. This page shows both:
 4. **Decisions and known problems.**
 
 It describes what the app does **today**, read from the code. Each ending has a label (`X1`, `DB1`,
-…); the test that proves it carries the same label.
+…) so the boxes in section 3 can refer to it.
 
 ## 1. The database
 
