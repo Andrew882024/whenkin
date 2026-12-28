@@ -7,14 +7,6 @@ export { messages } from './messages';
 /** Supported interface languages; user-entered event content is not translated. */
 export type Language = 'en' | 'zh';
 
-/** Native display labels paired with the codes understood by the UI. */
-export type LanguageOption = { value: Language; label: string };
-
-export const languageOptions: LanguageOption[] = [
-  { value: 'en', label: 'English' },
-  { value: 'zh', label: '简体中文' },
-];
-
 const locales = { en: 'en-US', zh: 'zh-CN' } as const;
 
 /**

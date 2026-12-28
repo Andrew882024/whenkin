@@ -45,10 +45,7 @@ export async function readEvent(
 ): Promise<ActiveEvent> {
   checkId(id);
   const [row, replies] = await Promise.all([
-    prisma.events.findUnique({
-      where: { id },
-      include: { event_windows: rangeQuery, _count: { select: { responses: true } } },
-    }),
+    prisma.events.findUnique({ where: { id }, include: { event_windows: rangeQuery } }),
     includeResponses
       ? prisma.responses.findMany({
         where: { event_id: id },
@@ -80,14 +77,9 @@ export async function readEvent(
     schedule_revision: row.schedule_revision,
     schedule_mode: row.schedule_mode,
     slot_minutes: row.slot_minutes as 15 | 30,
-    response_count: row._count.responses,
     windows,
     responses,
-    // The legacy "missing" list stays empty because candidates now require everyone.
-    candidates: commonGround(windows, responses).map(
-      /* Keep the legacy missing-person field empty for everyone-free results. */
-      (candidate) => ({ ...candidate, missing: [] }),
-    ),
+    candidates: commonGround(windows, responses),
   };
 }
 

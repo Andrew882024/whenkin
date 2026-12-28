@@ -381,9 +381,7 @@ export function useEventResponse(id: string) {
       /** Remove the deleted reply from the local event results. */
       (person) => person.id !== responseId,
     );
-    applyEvent(
-      fresh ?? { ...previous, responses, response_count: responses.length, candidates: [] },
-    );
+    applyEvent(fresh ?? { ...previous, responses, candidates: [] });
     setHighlightShared(false);
     setError('');
   }

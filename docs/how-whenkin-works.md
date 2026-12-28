@@ -566,9 +566,9 @@ Code: `App/backend/api/get-event.ts`, `App/backend/shared/event-queries.ts`,
      times, and works out when everyone is free: the stretches inside the offered times where every
      person who answered is free. Touching stretches are joined. With no answers, there are none.
 - **Out:** `200` with the event:
-  `id, title, description, timezone, schedule_mode, slot_minutes, schedule_revision, created_at, windows, responses, response_count, candidates`.
-  Each response has `id, name, timezone, revision, ranges`; each candidate has `start, end`, the ids
-  of everyone free, and an empty `missing` list kept for older pages.
+  `id, title, description, timezone, schedule_mode, slot_minutes, schedule_revision, created_at, windows, responses, candidates`.
+  Each response has `id, name, timezone, revision, ranges`; each candidate has `start, end` and the
+  ids of everyone free.
 - **Database:** reads all four tables; changes nothing. Boxes 9 and 10 also use its first step to
   find the event.
 

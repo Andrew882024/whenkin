@@ -29,7 +29,6 @@ export type MeetingEvent = {
   responses: ResponseData[];
   /** Version of the offered schedule, checked separately from reply revisions. */
   schedule_revision?: number;
-  response_count?: number;
   created_at?: string;
   /** Periods when every saved responder is available, calculated by the backend. */
   candidates?: Candidate[];

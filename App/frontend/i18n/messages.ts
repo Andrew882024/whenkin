@@ -16,19 +16,10 @@ export const messages: Record<string, string> = {
   'This response changed. Review it before deleting.': '这份回复已更改，请重新查看后再删除。',
   'Could not delete this response. Please try again.': '无法删除此回复，请重试。',
   'Response deleted. Results will refresh shortly.': '回复已删除，结果稍后会自动更新。',
-  'Who Is Available?': '谁有空？',
-  'Hover over or tap a block in Group Availability to see who is free.':
-    '在群组空闲时间中悬停或点击一个时间块，查看谁有空。',
   'When Everyone Is Free': '大家都有空的时段',
   Responders: '回复者',
   'Availability at This Time': '此时段的空闲情况',
-  'No responders available.': '没有回复者全程有空。',
-  'No unavailable responders.': '所有回复者都有空。',
-  'Availability is for the entire selected block.': '按整个所选时间块统计。',
-  Retry: '重试',
   'Edit {name}': '编辑 {name}',
-  'Everyone with the link can view and edit all responses.':
-    '持有链接的所有人都能查看和编辑全部回复。',
   'This response could not be found. Refresh the group and try again.':
     '找不到这份回复，请刷新参与者列表后重试。',
   'This response changed. Select the person again to load the latest version before saving.':
@@ -40,9 +31,7 @@ export const messages: Record<string, string> = {
   'People Available': '空闲人数',
   'Could not save. Please keep this page open and try again.': '无法保存，请保持此页面打开并重试。',
   'Event Link': '活动链接',
-  'Primary Selection': '首选时间',
   Everyone: '所有人',
-  'Use Event’s Zone': '使用活动时区',
 
   'Check the link with your organizer, or create a new event.':
     '请向组织者确认链接，或新建一个活动。',
@@ -50,8 +39,6 @@ export const messages: Record<string, string> = {
 
   Month: '月份',
   Year: '年份',
-  'No matching options.': '没有匹配项。',
-  'Choose a valid month.': '请选择有效月份。',
   'Choose a year from {first} to {last}.': '请输入 {first} 至 {last} 之间的年份。',
   'Enter your name before editing availability.': '请先输入姓名，再编辑空闲时间。',
   'Enter an event name before creating your event.': '请先输入活动名称，再创建活动。',
@@ -61,7 +48,6 @@ export const messages: Record<string, string> = {
   'Days of the Week': '星期几',
   'Choose days of the week': '选择星期几',
   'Choose at least one day of the week.': '请至少选择一周中的一天。',
-  'Choose specific dates or days of the week.': '请选择具体日期或星期模式。',
   Week: '每周',
 
   'Find your shared time.': '找到大家的共同时间。',
@@ -75,12 +61,8 @@ export const messages: Record<string, string> = {
   'Open the link and drag across the time grid. No account needed.':
     '打开链接，在时间表上拖动选择。无需注册。',
   'Midnight (next day)': '午夜（次日）',
-  'LESS BACK-AND-FORTH. MORE TOGETHER.': '少些来回沟通，多些相聚时光。',
   'your time': '你的时间',
-  'their time': '大家的时间',
-  'a little common ground': '一点共同时间',
   'THREE SMALL STEPS': '三个简单步骤',
-  'What are you planning?': '你想安排什么活动？',
   'How It Works': '使用方法',
   'Your Name': '你的姓名',
   Note: '备注',
@@ -90,32 +72,18 @@ export const messages: Record<string, string> = {
   From: '开始',
   Until: '结束',
 
-  '{count} min': '{count} 分钟',
-  '{count} hour': '{count} 小时',
-  '{count} hours': '{count} 小时',
   'Creating your event…': '正在创建活动……',
   'Create Event & Get a Link': '创建活动并获取链接',
-  'ORGANIZED BY {name}': '组织者：{name}',
-  '{count} response': '{count} 人已回复',
-  '{count} responses': '{count} 人已回复',
   'Saving…': '正在保存……',
   'Unsaved changes': '修改尚未保存',
   'All changes saved': '修改已保存',
   'Save your changes before switching responses.': '请先保存修改，再切换回复。',
   'Enter your name': '输入你的姓名',
   'Save Availability': '保存空闲时间',
-  'Times shown in {zone}': '时间显示为：{zone}',
 
-  'No Shared Times Yet': '暂时没有共同时间',
-  'The Possibilities Start With You.': '从你的空闲时间开始。',
-  'Add more availability to find a time that works.': '多选一些空闲时间，帮助找到合适的时段。',
-
-  'Everyone available': '所有人都有空',
   '{count} of {total} available': '{total} 人中有 {count} 人有空',
   Available: '有空',
   Unavailable: '没空',
-  'Refresh responses': '刷新回复',
-  '(you)': '（你）',
   'Close sharing': '关闭分享窗口',
 
   'Link Copied': '链接已复制',
@@ -160,44 +128,19 @@ export const messages: Record<string, string> = {
     '此地址尚未启用活动保存。请在配置完成后重试。',
   'Something went wrong. Please try again.': '出了点问题，请重试。',
   'This event or response could not be found.': '找不到此活动或回复。',
-  'Please enter an event name (100 characters or fewer).': '请输入活动名称（不超过 100 个字符）。',
-  'Please enter your name (60 characters or fewer).': '请输入姓名（不超过 60 个字符）。',
-  'Please enter a description (1000 characters or fewer).':
-    '请输入活动说明（不超过 1000 个字符）。',
-  'Please include your event information.': '请填写活动信息。',
   'This request is too large. Please choose fewer dates.': '提交内容过多。请减少所选日期。',
   'The information could not be read. Please try again.': '无法读取提交的信息，请重试。',
   'Please choose a valid time zone.': '请选择有效的时区。',
 
-  'Choose between 1 and 31 different dates.': '请选择 1 至 31 个不同的日期。',
-  'The end time must be after the start time on the same day.':
-    '结束时间必须晚于同一天的开始时间。',
-  'Please choose valid dates.': '请选择有效的日期。',
-  'Choose dates from today through December 31, 9999.':
-    '请选择今天至 9999 年 12 月 31 日之间的日期。',
   'Choose times within the supported year range.': '请选择在支持年份范围内的时间。',
 
   ['A chosen time is invalid or repeats during a daylight saving ' +
   'change. Choose a different start or end time.']:
     '所选时间在夏令时切换时无效或重复。请选择其他开始或结束时间。',
-  'Please choose valid availability.': '请选择有效的空闲时间。',
-  'Availability needs a date, time, and time-zone offset.':
-    '空闲时间需要包含日期、时间和时区偏移。',
-  'Please select complete 15-minute intervals.': '请选择完整的 15 分钟时段。',
-  'Please select complete 30-minute intervals.': '请选择完整的 30 分钟时段。',
-  'Too many overlapping selections. Please reload and try again.': '重叠选择过多。请刷新后重试。',
-  'Some selected times are outside this event. Reload the event and try again.':
-    '部分所选时段超出了活动范围。请刷新活动后重试。',
-  'Whenkin is not connected to its database yet. Please try again once setup is complete.':
-    'Whenkin 尚未连接数据库。请在配置完成后重试。',
   'Please make changes from the Whenkin website.': '请通过 Whenkin 网站进行修改。',
   'Too many changes at once. Please wait a minute and try again.':
     '操作过于频繁。请稍等一分钟后重试。',
-  'This event could not be found. Check the link with its organizer.':
-    '找不到此活动。请向组织者确认链接。',
   'Please reload this response and choose a valid time zone.': '请刷新回复并选择有效的时区。',
-
-  'Choose a meeting time within the event dates.': '请选择活动日期范围内的时间。',
 
   'This action could not be found.': '找不到此操作。',
   'Your change could not be saved. Please try again in a moment.': '无法保存更改。请稍后重试。',
@@ -205,12 +148,7 @@ export const messages: Record<string, string> = {
   'Partly available': '部分时段有空',
   'We compare availability. The organizer shares the chosen time.':
     '我们对比空闲时间，由组织者在群聊等渠道通知最终时间。',
-  'Find a Time.': '找到时间。',
-  'Make It Happen.': '让相聚成行。',
   'Create Your Event': '创建你的活动',
-  'Your Common Ground': '大家的共同时间',
-  'The Group': '参与者',
-  'Who Can Make It?': '谁能参加？',
   'That Page Is a Little Off-Grid.': '找不到这个页面。',
   'We Couldn’t Open That Event.': '无法打开此活动。',
   'Find Your Shared Time.': '找到大家的共同时间。',
