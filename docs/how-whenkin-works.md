@@ -276,75 +276,140 @@ which addresses reach the app at all (part of box 1) and forwards `/api/…` to 
 
 Code: `infra/nginx/site.conf`, `App/frontend/utils/routes.ts`, `App/frontend/App.tsx`
 
-- **In:** the address a person types or clicks.
-- **Decides:**
-  1. Nginx, on the server: `/`, `/how-it-works`, `/terms`, `/privacy` and `/e/<id>` (with `<id>`
-     shaped like a UUID, in any letter case; a trailing `/` is fine) get the app with status 200.
-     `/api/…` is forwarded to box 6. A built file under `/assets/` or an icon is sent as it is; a
-     missing built file gets an empty 404. Any other address gets the app with status 404.
-  2. In the browser, the same rules pick the page: `/` → box 2, `/e/<id>` → box 3, `/how-it-works`,
-     `/terms`, `/privacy` → box 4. Anything else, including `/e/` followed by something that is not
-     a UUID, shows "That Page Is a Little Off-Grid." with a Create an Event button, without asking
-     the server.
-- **Out:** one page on screen, and the browser tab's title. Pages start in English; the language
-  picker switches to Chinese, but the choice is forgotten on reload.
-- **Database:** nothing.
+**In:** the address in the browser. There are only six kinds:
+
+| Address             | Example                                   | Out: what shows                                                | Status |
+| ------------------- | ----------------------------------------- | -------------------------------------------------------------- | ------ |
+| `/`                 | `/`                                       | The create page (box 2)                                        | 200    |
+| `/e/` + an event id | `/e/3f2b8c1e-9d4a-4c55-8e2f-1a2b3c4d5e6f` | That event's page (box 3)                                      | 200    |
+| `/how-it-works`     | `/how-it-works`                           | How It Works (box 4)                                           | 200    |
+| `/terms`            | `/terms`                                  | Terms of Use (box 4)                                           | 200    |
+| `/privacy`          | `/privacy`                                | Privacy Policy (box 4)                                         | 200    |
+| Anything else       | `/hello`, `/e/123`, `/e/`                 | "That Page Is a Little Off-Grid." and a Create an Event button | 404    |
+
+An **event id** is the `events.id` the server made when the event was created: 36 characters, in the
+pattern `8-4-4-4-12` of the digits 0–9 and letters a–f. Capital letters and a `/` at the end are
+accepted (`/E/3F2B…/`, `/terms/`). Box 1 only checks the pattern; whether the event exists is box
+3's question.
+
+Nginx answers the status first, then the browser picks the page by the same rules. The pages start
+in English; the language picker switches to Chinese, but the choice is forgotten on reload.
+
+**Database:** nothing. Box 1 never asks the server.
 
 ### Box 2 · Create page
 
 Code: `App/frontend/pages/CreateEventPage.tsx` and the pickers it uses
 
-- **In:** the event name, an optional note, calendar days or days of the week, From and Until, and
-  the time zone; then a click on Create Event & Get a Link, or Enter in the name field.
-- **Already ruled out by the form:** a name over 100 characters, a note over 1000, a day before
-  today, more than 31 days, hours not on the half hour.
-- **Decides:**
-  1. Name empty or only spaces → X1.
-  2. No day picked → X2.
-  3. End not after start → X3.
-  4. Otherwise it sends the event to box 5 and shows "Creating your event…" with Create disabled.
-- **Out:** the request `POST /api/events` with
-  `{ title, description, timezone, schedule_mode, dates, weekdays, startTime, endTime }`. If it is
-  accepted, the browser opens `/e/<new id>`. Otherwise the page shows the message from box 5 and
-  Create works again; the form is kept.
-- **Database:** nothing directly; box 7 does the writing (DB1).
+**In:** the form, then a click on **Create Event & Get a Link** (or Enter in Event Name).
+
+| Field                                  | What it is                                                                                  | Example                          | Limits                                                 |
+| -------------------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------ |
+| Event Name                             | The event's name. It becomes the heading of the event page.                                 | `Team lunch`                     | Required. Typing stops at 100 characters.              |
+| Add a Note (optional)                  | A link that opens a text box. The note is shown under the name on the event page.           | `Bring your own food`            | Typing stops at 1000 characters.                       |
+| Specific Dates / Days of the Week      | Two tabs: real calendar days, or a typical week.                                            | Specific Dates                   |                                                        |
+| The calendar (Specific Dates)          | Click a day to pick it, again to unpick it. Arrows change the month; the year can be typed. | 10 and 12 January 2027           | Today or later. Up to 31 days; more clicks do nothing. |
+| The weekday buttons (Days of the Week) | Monday to Sunday, each on or off.                                                           | Monday and Wednesday             |                                                        |
+| From / Until                           | The hours offered on every picked day, in half-hour steps.                                  | 9:00 AM to 6:00 PM (the default) | Until can be "Midnight (next day)".                    |
+| Time zone                              | The zone the hours are in. A button opens a search by city.                                 | New York                         | Starts as the computer's own zone.                     |
+
+**Decides,** in this order, when Create is clicked:
+
+1. Event Name empty, or only spaces → the page scrolls to Event Name, puts the cursor in it and
+   shows "Enter an event name before creating your event." Nothing is sent. (X1)
+2. No day picked → "Choose at least one date on the calendar.", or for a weekly event "Choose at
+   least one day of the week." Nothing is sent. (X2)
+3. Until not later than From → "Choose an end time after the start time." Nothing is sent. (X3)
+4. Otherwise the button shows "Creating your event…", is disabled, and the form is sent.
+
+The labels in brackets, like (X1), are the same endings in the graph in section 2.
+
+**Out:** one request, `POST /api/events`. For the example above:
+
+```json
+{
+  "title": "Team lunch",
+  "description": "Bring your own food",
+  "timezone": "America/New_York",
+  "dates": ["2027-01-10", "2027-01-12"],
+  "schedule_mode": "dates",
+  "weekdays": [],
+  "startTime": "09:00",
+  "endTime": "18:00"
+}
+```
+
+A weekly event on Monday and Wednesday sends `"schedule_mode": "weekdays"` and `"weekdays": [1, 3]`
+(1 is Monday, 7 is Sunday). Midnight as the end is `"endTime": "24:00"`.
+
+| The server answers                                                                               | The page shows                                                                      |
+| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `201 { "id": "3f2b8c1e-…" }`                                                                     | Opens `/e/3f2b8c1e-…` (box 1, then box 3)                                           |
+| A refusal with a reason, such as "Too many changes at once. Please wait a minute and try again." | The reason in red above the button. The form is kept; Create works again.           |
+| Nothing within 12 seconds                                                                        | "We couldn't reach Whenkin. Please check your connection and try again." Form kept. |
+
+**Database:** nothing directly. Box 7 does the writing (DB1).
 
 ### Box 3 · Event page
 
 Code: `App/frontend/pages/EventPage.tsx`, `App/frontend/utils/use-event-response.ts`,
 `App/frontend/utils/use-event-sync.ts`, and the grid, responder list and share dialog
 
-- **In:** the event id from the address; then the person's typing and clicking: their name, marking
-  blocks (click or drag), Save Availability, Edit &lt;name&gt;, Delete &lt;name&gt;, the time zone
-  picker, Your Availability / Group Availability, hovering a group block, Highlight Everyone's Free
-  Times, and Share Event.
-- **Decides:**
-  1. **Opening:** asks box 8 for the event and shows "Finding your shared time…". No such event →
-     the "This event could not be found." page (X12). Any other failure → "We Couldn't Open That
-     Event." with the message and a Back to Home button. Otherwise the event is shown.
-  2. **While open:** asks box 8 again every 10 seconds and whenever the tab comes back into view.
-     Unsaved marks in the form are kept. If the event is gone → the not-found page. Other failures
-     are ignored until the next try.
-  3. **Marking blocks** without a name → X4.
-  4. **Save Availability** works only with a name, a change since the last save and no unresolved
-     conflict (X5). The first save creates a new answer; later saves change it, sending the version
-     the page last saw. After a save the page reads the event again. If someone else changed the
-     answer in between (X17), saving stays blocked until the person is picked again.
-  5. **Edit &lt;name&gt;:** unsaved changes → "Save your changes before switching responses."
-     Otherwise it reads the event again and loads that answer into the form.
-  6. **Delete &lt;name&gt;:** asks for confirmation (Cancel → X6), then sends the delete with the
-     version shown. If the server says the answer is not there, the page reads the event again; if
-     the answer is gone, it is shown as deleted (X13). If it changed (X17), the page shows the
-     message and reads the event again.
-  7. **The time zone picker** only changes how times are shown. A new answer is saved with the zone
-     shown; a changed answer keeps the zone it was first saved with.
-  8. **Share Event** shows the page's own address; Copy Event Link copies exactly that.
-  9. **The group view and highlights** only show what box 8 calculated.
-- **Out:** requests to box 5: read the event; save an answer with
-  `{ name, timezone, ranges, revision, schedule_revision }`, where `ranges` are the marked blocks as
-  UTC `{ start, end }` with touching blocks merged; delete an answer with
-  `{ revision, schedule_revision }`. On screen: the grid, the responders and the shared times.
-- **Database:** nothing directly; boxes 9 and 10 do the writing (DB2–DB4).
+**In:** the event id from the address, then whatever the person clicks.
+
+**Opening the page.** For `/e/3f2b8c1e-…` the page shows "Finding your shared time…" and sends
+`GET /api/events/3f2b8c1e-…`.
+
+| The server answers                                             | The page shows                                                |
+| -------------------------------------------------------------- | ------------------------------------------------------------- |
+| The event (section 2's table "What R6 shows" lists every part) | The event page                                                |
+| `404` "This event could not be found."                         | That message and a Create an Event button (X12)               |
+| Nothing within 12 seconds, or an error                         | "We Couldn't Open That Event.", the message, and Back to Home |
+
+After that, the page sends the same `GET` every 10 seconds and whenever the tab comes back into
+view. It updates the grid and the responders but keeps anything marked and not yet saved.
+
+**What each control does.** Most controls only use the data the page already has; four send a
+request.
+
+| Control                                    | The person…                         | Request sent                                                                                                                             | What changes on screen                                                                                                                                      |
+| ------------------------------------------ | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Your Name                                  | types `Grace`                       | none                                                                                                                                     | Marking blocks becomes possible.                                                                                                                            |
+| A block in the grid (Your Availability)    | clicks it, or drags across several  | none                                                                                                                                     | The blocks turn on or off; "Unsaved changes" appears. With no name: "Enter your name before editing availability." and nothing is marked (X4).              |
+| **Save Availability**                      | clicks it                           | The first time: `POST /api/events/<id>/responses`. After that: `PUT /api/events/<id>/responses/<answer id>`. Then `GET` the event again. | "Saving…", then "All changes saved"; Grace appears under Responders. The button is disabled without a name, with nothing changed, or after a conflict (X5). |
+| **Edit Grace** (her row under Responders)  | clicks it                           | `GET` the event again, for a fresh copy                                                                                                  | Grace's name and blocks are loaded into the form. With unsaved changes it refuses: "Save your changes before switching responses."                          |
+| **Delete Grace** (the bin next to her row) | clicks it, then Delete in the popup | `DELETE /api/events/<id>/responses/<answer id>`, then `GET` the event again                                                              | Grace disappears from Responders and the grid. Cancel closes the popup and changes nothing (X6).                                                            |
+| The time zone button                       | picks Tokyo                         | none                                                                                                                                     | The grid is redrawn in Tokyo time. A new answer is saved with Tokyo; an existing answer keeps the zone it was first saved with.                             |
+| Your Availability / Group Availability     | switches to Group Availability      | none                                                                                                                                     | Each block is shaded by how many people are free.                                                                                                           |
+| A block in Group Availability              | hovers over or taps it              | none                                                                                                                                     | A panel: "2 of 3 available", and who is free.                                                                                                               |
+| Highlight Everyone's Free Times            | clicks it                           | none                                                                                                                                     | Switches to Group Availability and outlines the shared periods; the button becomes Cancel Highlight.                                                        |
+| Previous days / Next days                  | clicks an arrow                     | none                                                                                                                                     | The next 7 days (3 on a narrow screen).                                                                                                                     |
+| Share Event (top of the page)              | clicks it, then Copy Event Link     | none                                                                                                                                     | A dialog with the page's address; Copy puts it on the clipboard and says "Link Copied".                                                                     |
+
+What **Save Availability** sends the first time, for Grace free on 10 January from 10:00 to 11:30 AM
+New York time:
+
+```json
+{
+  "name": "Grace",
+  "timezone": "America/New_York",
+  "ranges": [{ "start": "2027-01-10T15:00:00.000Z", "end": "2027-01-10T16:30:00.000Z" }],
+  "revision": 0,
+  "schedule_revision": 1
+}
+```
+
+Touching blocks are joined into one range, and times are sent in UTC. A later save sends the same
+fields with `"revision"` set to the version the page last saw, for example `1`. Delete sends
+`{ "revision": 1, "schedule_revision": 1 }`.
+
+| The server answers a save or a delete                          | The page shows                                                                                                                                                                     |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Accepted                                                       | As in the table above                                                                                                                                                              |
+| `409` "This response changed…" (someone else saved in between) | The message. After a save, saving stays blocked until the person clicks Edit &lt;name&gt; again; after a delete, the page reads the event again so the latest version shows (X17). |
+| Any other refusal, or nothing within 12 seconds                | The message; the marks stay, so Save can be tried again.                                                                                                                           |
+
+**Database:** nothing directly. Boxes 9 and 10 do the writing (DB2–DB4).
 
 ### Box 4 · Info pages
 
