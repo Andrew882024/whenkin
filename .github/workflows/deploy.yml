@@ -19,7 +19,9 @@ jobs:
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           docker compose build api web
-          docker compose push api web
+          # One at a time: pushing both together was refused by GHCR the first time
+          docker compose push api
+          docker compose push web
 
       - name: Set up the SSH key for the server
         run: |
