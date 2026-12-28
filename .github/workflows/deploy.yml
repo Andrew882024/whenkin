@@ -1,0 +1,52 @@
+name: Deploy
+
+# Runs only when you click "Run workflow" on the Actions page
+on: workflow_dispatch
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      SERVER: ubuntu@${{ secrets.EC2_HOST }}
+    steps:
+      - name: Download the code
+        uses: actions/checkout@v5
+
+      - name: Build the backend and frontend images and upload them to GHCR
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker compose build api web
+          docker compose push api web
+
+      - name: Set up the SSH key for the server
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Deploy on the server
+        run: |
+          scp compose.yaml "$SERVER":whenkin/compose.yaml
+          echo "${{ secrets.GITHUB_TOKEN }}" | ssh "$SERVER" docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          ssh "$SERVER" bash -s <<'EOF'
+          set -eo pipefail
+          cd ~/whenkin
+
+          # 1. Back up the database before anything changes (skipped on the very first deploy)
+          if [ -n "$(docker compose ps -q db)" ]; then
+            mkdir -p backups
+            docker compose exec -T db pg_dump -U whenkin whenkin | gzip > backups/$(date +%F-%H%M%S).sql.gz
+          fi
+
+          # 2. Download the new images, then run migrate and replace api and web
+          docker compose pull api web
+          docker compose up -d --wait
+
+          # 3. Delete old Whenkin images only, never other apps' images or any volume
+          docker image prune -f --filter label=com.docker.compose.project=whenkin
+          docker logout ghcr.io
+          EOF

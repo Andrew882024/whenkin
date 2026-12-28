@@ -1,0 +1,67 @@
+name: whenkin
+
+services:
+  # Database: the official Postgres 17 image; its data lives in the volume below
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: whenkin
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: whenkin
+    # Only this machine can connect (pgAdmin through an SSH tunnel, or pnpm dev locally)
+    ports:
+      - 127.0.0.1:5435:5432
+    volumes:
+      - whenkin-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -U whenkin
+      interval: 2s
+      retries: 15
+    restart: unless-stopped
+
+  # Runs the database migrations once, after the database is ready, then stops
+  migrate:
+    image: ghcr.io/andrew882024/whenkin-api
+    build:
+      context: .
+      target: api
+    command: pnpm db:migrate
+    environment:
+      DATABASE_URL: postgresql://whenkin:${DB_PASSWORD}@db:5432/whenkin
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Backend: starts after the migrations have finished
+  api:
+    image: ghcr.io/andrew882024/whenkin-api
+    build:
+      context: .
+      target: api
+    environment:
+      DATABASE_URL: postgresql://whenkin:${DB_PASSWORD}@db:5432/whenkin
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
+      TRUST_PROXY: "true"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # Frontend: the website, on port 3000 of this machine (the EC2 Nginx forwards to it)
+  web:
+    image: ghcr.io/andrew882024/whenkin-web
+    build:
+      context: .
+      target: web
+    ports:
+      - 127.0.0.1:3000:80
+    depends_on:
+      api:
+        condition: service_started
+        restart: true
+    restart: unless-stopped
+
+# The data. external: created once by hand, so Compose never creates or deletes it
+volumes:
+  whenkin-postgres-data:
+    external: true
