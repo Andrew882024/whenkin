@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { pageRoute } from './utils/routes';
 import { ArrowRight } from 'lucide-react';
 import SiteLayout from './components/SiteLayout/SiteLayout';
-import LegalPage, { legalDocuments } from './pages/LegalPage';
+import LegalPage from './pages/LegalPage';
 import CreateEventPage from './pages/CreateEventPage';
 import EventPage from './pages/EventPage';
 import HowItWorksPage from './pages/HowItWorksPage';
@@ -29,7 +29,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = locale;
     document.title = legalKind
-      ? `${legalDocuments[language][legalKind].title} — Whenkin`
+      ? `${t(legalKind === 'terms' ? 'Terms of Use' : 'Privacy Policy')} — Whenkin`
       : `Whenkin — ${t('Find Your Shared Time.')}`;
   }, [language, legalKind]);
   return (

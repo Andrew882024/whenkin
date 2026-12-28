@@ -163,7 +163,4 @@ export const messages: Record<string, string> = {
   'Footer links': '页脚链接',
   'Legal Information': '法律信息',
   'Back to Whenkin': '返回 Whenkin',
-  'Effective Date': '生效日期',
-  'On This Page': '本页内容',
-  'Provider Information': '服务提供商信息',
 };
