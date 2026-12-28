@@ -69,6 +69,3 @@ App/
               migrations and Prisma client
 infra/        Dockerfile, nginx/ (frontend server) and format scripts
 ```
-
-See [architecture](docs/architecture.md) for how the pieces fit together and
-[deployment](docs/deployment.md) for running it on a server.
